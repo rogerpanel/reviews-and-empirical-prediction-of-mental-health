@@ -253,6 +253,12 @@ def crawl(url: str, auth, depth: int = 2, seen: set | None = None) -> list[str]:
         return []
     seen.add(url)
     r = requests.get(url, auth=auth, timeout=60)
+    if r.status_code == 403:
+        raise PermissionError(
+            f"403 Forbidden at {url}: the server refused this request. Check that DAIC_URL is the exact link from "
+            "your approval e-mail and that it opens in your browser. If it only works in your browser, download the "
+            "archives there, put them in Google Drive and set DAIC_SOURCE / EDAIC_SOURCE in cell 0.2, or ask USC ICT "
+            "which download route they intend for your grant.")
     if r.status_code == 401:
         raise PermissionError(f"401 Unauthorized at {url}: this link needs a login; set DAIC_USER / DAIC_PASS, "
                               "or check you used the exact link from your approval e-mail")
@@ -341,6 +347,7 @@ def fetch_daic(base_url: str, out_root: Path, auth, workers: int = 4, local_sour
             results.append(f"{pid}: {n}")
         log(f"{out_root.name}: extracted {len(results)} archives from {local_source}")
         return {"sessions": len(archives)}
+    base_url = base_url.rstrip("/") + "/"
     links = crawl(base_url, auth)
     sessions = sorted({u for u in links if SESSION_RE.search(urlparse(u).path)})
     csvs = [u for u in links if u.lower().endswith(".csv")]

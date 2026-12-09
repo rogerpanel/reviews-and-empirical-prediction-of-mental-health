@@ -101,8 +101,8 @@ def _secret(name):
 
 print("Reading Colab Secrets:")
 # --- DAIC-WOZ: the link from the approval e-mail; a login only if the link asks for one
-daic_url  = _secret("DAIC_URL")  or "https://dcapswoz.ict.usc.edu/wwwdaicwoz/"
-edaic_url = _secret("EDAIC_URL") or "https://dcapswoz.ict.usc.edu/wwwedaic/"
+daic_url  = (_secret("DAIC_URL")  or "https://dcapswoz.ict.usc.edu/wwwdaicwoz/").rstrip("/") + "/"
+edaic_url = (_secret("EDAIC_URL") or "https://dcapswoz.ict.usc.edu/wwwedaic/").rstrip("/") + "/"
 os.environ["DAIC_URL"], os.environ["EDAIC_URL"] = daic_url, edaic_url
 daic_user, daic_pass = _secret("DAIC_USER"), _secret("DAIC_PASS")
 have_daic = bool(daic_user and daic_pass)
@@ -124,7 +124,8 @@ print("\\nDAIC link:", daic_url, "| DAIC login used:", have_daic, "| Kaggle cred
 import requests
 r = requests.get(daic_url, timeout=30, auth=(daic_user, daic_pass) if have_daic else None)
 print("DAIC link check: HTTP", r.status_code,
-      "OK" if r.ok else ("needs a login -> add DAIC_USER / DAIC_PASS in Secrets" if r.status_code == 401 else "check the link"))
+      "OK" if r.ok else ("needs a login -> add DAIC_USER / DAIC_PASS in Secrets" if r.status_code == 401 else
+      "refused (403): check the link opens in your browser; otherwise use the Drive route (DAIC_SOURCE in cell 0.2)" if r.status_code == 403 else "check the link"))
 if r.ok:
     import re
     n = len(set(re.findall(r"(\\d{3})_P\\.zip", r.text)))
