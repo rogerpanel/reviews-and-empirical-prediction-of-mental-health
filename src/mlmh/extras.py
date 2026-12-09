@@ -40,8 +40,20 @@ def demographics(cfg: dict) -> pd.DataFrame:
     obf = pd.read_csv(pdir / "obf_psychiatric.subjects.csv")
     cols = [c for c in ("series_hash", "subject_id", "group", "gender", "age", "days", "madrs1", "madrs2", "bprs", "afftype", "adhd", "asrs", "wurs", "hads_a", "hads_d") if c in obf.columns]
     d = obf[cols].rename(columns={"subject_id": "obf_id", "group": "obf_group"})
-    if "gender" in d:
-        d["sex"] = d["gender"].map(SEX_CODE)
+    # Fall back to the cohorts' own gender columns (DEPRESJON/PSYKOSE scores.csv) where OBF lacks them.
+    extra = []
+    for f in sorted(pdir.glob("*.subjects.csv")):
+        if f.name.startswith(("obf_psychiatric", "daicwoz", "edaic")):
+            continue
+        sub = pd.read_csv(f)
+        if "gender" in sub.columns:
+            extra.append(sub[["series_hash", "gender"]].dropna())
+    if extra:
+        extra = pd.concat(extra).drop_duplicates("series_hash").rename(columns={"gender": "gender_cohort"})
+        d = d.merge(extra, on="series_hash", how="outer")
+        d["gender"] = d["gender"].where(d["gender"].notna(), d["gender_cohort"]) if "gender" in d else d["gender_cohort"]
+        d = d.drop(columns="gender_cohort")
+    d["sex"] = d["gender"].map(SEX_CODE) if "gender" in d else np.nan
     return d
 
 
@@ -112,6 +124,10 @@ def run_e4(cfg: dict) -> pd.DataFrame:
             print(f"[E4] {cohort:>10} {model:>8} {sex:>6}  n={rows[-1]['n_subjects']:3d} cases={rows[-1]['n_cases']:2d}  AUROC={est:.3f} [{lo:.3f},{hi:.3f}]  slope={m['calibration_slope']:.2f}")
     table = pd.DataFrame(rows)
     table.to_csv(out / "e4_fairness.csv", index=False)
+    if table.empty:
+        print("[E4] no participant sex available in any cohort; E4 table left empty")
+        write_manifest(out, cfg, extra={"experiment": "E4", "n_rows": 0, "note": "no sex information"}, checksums_path=pdir / "checksums.json")
+        return table
     show = pd.DataFrame(
         {
             "Cohort": table["cohort"],
