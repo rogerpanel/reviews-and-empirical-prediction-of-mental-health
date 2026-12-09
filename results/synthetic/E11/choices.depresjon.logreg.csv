@@ -1,0 +1,11 @@
+seed,fold,arm,config,params,inner_auroc,cohort,model
+0,0,nested,0,{'clf__C': 0.01},0.7339409722222222,depresjon,logreg
+0,0,leaky_inner,3,{'clf__C': 10.0},0.8551793981481481,depresjon,logreg
+0,1,nested,0,{'clf__C': 0.01},0.7964242788461539,depresjon,logreg
+0,1,leaky_inner,3,{'clf__C': 10.0},0.9134615384615385,depresjon,logreg
+0,2,nested,0,{'clf__C': 0.01},0.6672008547008548,depresjon,logreg
+0,2,leaky_inner,3,{'clf__C': 10.0},0.9376335470085471,depresjon,logreg
+0,3,nested,0,{'clf__C': 0.01},0.5683760683760684,depresjon,logreg
+0,3,leaky_inner,1,{'clf__C': 0.1},0.8054220085470085,depresjon,logreg
+0,4,nested,0,{'clf__C': 0.01},0.703525641025641,depresjon,logreg
+0,4,leaky_inner,2,{'clf__C': 1.0},0.8696581196581197,depresjon,logreg

@@ -1,0 +1,13 @@
+cohort,metric,split,median,max,min,share_above_0.5
+daicwoz_fused,accuracy,record_wise,1.0,1.0,0.9842209072978304,1.0
+daicwoz_fused,accuracy,subject_wise,1.0,1.0,0.9408284023668639,1.0
+daicwoz_fused,auroc,record_wise,1.0,1.0,0.9999433106575963,1.0
+daicwoz_fused,auroc,subject_wise,1.0,1.0,0.9918839758125473,1.0
+daicwoz_fused,macro_f1,record_wise,1.0,1.0,0.9805194805194806,1.0
+daicwoz_fused,macro_f1,subject_wise,1.0,1.0,0.9231818181818181,1.0
+depresjon,accuracy,record_wise,0.7407407407407407,0.8888888888888888,0.5555555555555556,1.0
+depresjon,accuracy,subject_wise,0.5879629629629629,0.6666666666666666,0.4074074074074074,0.9375
+depresjon,auroc,record_wise,0.8408203125,0.9204545454545454,0.6995738636363636,1.0
+depresjon,auroc,subject_wise,0.6032492897727273,0.6705433238636364,0.47159090909090906,0.96875
+depresjon,macro_f1,record_wise,0.7403394106180483,0.8863955119214586,0.55,1.0
+depresjon,macro_f1,subject_wise,0.5813738632591515,0.6666666666666666,0.4,0.90625

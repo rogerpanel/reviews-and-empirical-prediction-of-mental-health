@@ -1,0 +1,11 @@
+seed,fold,arm,config,params,inner_auroc,cohort,model
+0,0,nested,2,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 20, 'clf__n_estimators': 300}",0.7633101851851852,depresjon,rf
+0,0,leaky_inner,3,"{'clf__max_features': 0.5, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.9866174768518519,depresjon,rf
+0,1,nested,2,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 20, 'clf__n_estimators': 300}",0.7708834134615385,depresjon,rf
+0,1,leaky_inner,0,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.9936147836538463,depresjon,rf
+0,2,nested,0,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.7267628205128206,depresjon,rf
+0,2,leaky_inner,0,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.9903178418803419,depresjon,rf
+0,3,nested,5,"{'clf__max_features': 0.5, 'clf__min_samples_leaf': 20, 'clf__n_estimators': 300}",0.5280448717948718,depresjon,rf
+0,3,leaky_inner,0,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.9765625,depresjon,rf
+0,4,nested,1,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 5, 'clf__n_estimators': 300}",0.702724358974359,depresjon,rf
+0,4,leaky_inner,0,"{'clf__max_features': 'sqrt', 'clf__min_samples_leaf': 1, 'clf__n_estimators': 300}",0.9973290598290598,depresjon,rf
