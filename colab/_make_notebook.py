@@ -40,6 +40,7 @@ PROFILE   = "standard"   # "quick" (smoke test, ~20 min), "standard" (paper numb
 BRANCH    = "claude/gracious-archimedes-tl7hq8"
 REPO_URL  = "https://github.com/rogerpanel/reviews-and-empirical-prediction-of-mental-health.git"
 DRIVE_DIR = "/content/drive/MyDrive/mlmh_run"   # checkpoints + outputs survive disconnects here
+USE_DAIC_LOGIN = False  # leave False: your DAIC-WOZ link has no username/password
 FETCH_EDAIC = True       # set False if you do not have E-DAIC approval (E9 transport is then skipped)
 # Optional: if you already downloaded archives to Drive, point at them (folders with XXX_P.zip + split CSVs):
 DAIC_SOURCE  = ""        # e.g. "/content/drive/MyDrive/daicwoz"
@@ -104,7 +105,9 @@ print("Reading Colab Secrets:")
 daic_url  = (_secret("DAIC_URL")  or "https://dcapswoz.ict.usc.edu/wwwdaicwoz/").rstrip("/") + "/"
 edaic_url = (_secret("EDAIC_URL") or "https://dcapswoz.ict.usc.edu/wwwedaic/").rstrip("/") + "/"
 os.environ["DAIC_URL"], os.environ["EDAIC_URL"] = daic_url, edaic_url
-daic_user, daic_pass = _secret("DAIC_USER"), _secret("DAIC_PASS")
+daic_user = daic_pass = ""
+if USE_DAIC_LOGIN:   # cell 0.2; standard USC ICT grants have no login, so these secrets are not even read
+    daic_user, daic_pass = _secret("DAIC_USER"), _secret("DAIC_PASS")
 have_daic = bool(daic_user and daic_pass)
 if have_daic:
     os.environ["DAIC_USER"], os.environ["DAIC_PASS"] = daic_user, daic_pass
