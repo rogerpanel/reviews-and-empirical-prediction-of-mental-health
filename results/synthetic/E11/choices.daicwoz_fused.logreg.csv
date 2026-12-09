@@ -1,0 +1,11 @@
+seed,fold,arm,config,params,inner_auroc,cohort,model
+0,0,nested,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,0,leaky_inner,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,1,nested,2,{'clf__C': 1.0},1.0,daicwoz_fused,logreg
+0,1,leaky_inner,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,2,nested,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,2,leaky_inner,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,3,nested,3,{'clf__C': 10.0},0.9994469026548672,daicwoz_fused,logreg
+0,3,leaky_inner,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,4,nested,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg
+0,4,leaky_inner,0,{'clf__C': 0.01},1.0,daicwoz_fused,logreg

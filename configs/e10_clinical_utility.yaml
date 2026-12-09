@@ -1,0 +1,10 @@
+inherit: base.yaml
+experiment: E10
+description: Participant-level decision curves at sample prevalence and at 5 % / 10 % screening prevalence, plus sensitivity at fixed specificity and the PPV it buys.
+prediction_globs:
+  - "E1/predictions/*.subject_wise.csv"
+  - "E2/predictions/*.external.csv"
+  - "E1_daic/predictions/*.subject_wise.csv"
+  - "E9/predictions/*train_dev_to_test.csv"
+  - "E9/predictions/transport.*.clean.csv"
+target_prevalences: [0.05, 0.10]

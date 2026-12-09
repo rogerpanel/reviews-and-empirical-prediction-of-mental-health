@@ -68,8 +68,10 @@ def test_every_non_e1_config_uses_non_leaking_splitter():
         cfg = yaml.safe_load(path.read_text())
         if not isinstance(cfg, dict) or "experiment" not in cfg:
             continue  # base.yaml carries defaults only
-        is_e1 = cfg.get("experiment") in ("E1", "E5")  # E5 = E1 design on OBF-Psychiatric
-        splitters = cfg.get("splitters", [cfg.get("splitter", "subject_wise")])
+        # Record-wise splitting is allowed only where the optimism it produces is the estimand: E1 and
+        # E5 (paired inflation), E7 (identity law) and E8 (multiverse).  E8/E7 must also say so explicitly.
+        is_e1 = cfg.get("experiment") in ("E1", "E5") or (cfg.get("experiment") in ("E7", "E8") and cfg.get("leakage_is_estimand") is True)
+        splitters = list(cfg.get("splitters", [cfg.get("splitter", "subject_wise")])) + list(cfg.get("factors", {}).get("split", []))
         for name in splitters:
             leaks = make_splitter(name).leaks_subjects
             if leaks and not is_e1:

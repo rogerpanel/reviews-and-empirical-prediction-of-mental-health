@@ -123,6 +123,7 @@ def load_processed(cfg: dict, cohort: str, representation: str = "engineered") -
         raise FileNotFoundError(f"{cohort} ({representation}) not prepared; run `python -m mlmh prepare` first")
     names = json.loads((out / f"{cohort}.{representation}.features.json").read_text())
     subjects = pd.read_csv(out / f"{cohort}.subjects.csv")
+    subjects["subject_id"] = subjects["subject_id"].astype(str)  # numeric IDs (DAIC-WOZ) must match window subject_id strings
     return WindowedDataset.from_frame(df, names, subjects=subjects)
 
 

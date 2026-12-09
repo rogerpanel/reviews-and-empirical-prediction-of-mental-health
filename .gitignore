@@ -1,0 +1,14 @@
+# Raw and derived data are never committed (DAIC-WOZ / E-DAIC licences forbid redistribution).
+data/raw/
+data/interim/
+data/processed/
+data/synthetic/
+*.zip
+__pycache__/
+*.egg-info/
+.pytest_cache/
+# Per-window predictions carry participant IDs (derived data); never pushed
+results/*/E*/predictions/
+configs/_colab/
+data/downloads/
+mlmh_outputs_*.zip

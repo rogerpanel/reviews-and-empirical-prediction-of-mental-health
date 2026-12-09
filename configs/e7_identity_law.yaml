@@ -1,0 +1,16 @@
+inherit: base.yaml
+experiment: E7
+leakage_is_estimand: true
+description: >
+  Identity-leakage law. Stage `fit`: synthetic grid + development cohorts (actigraphy) -> fit the
+  efficiency lambda of the identity-mixture forecast and freeze it (law_frozen.json, hashed, committed).
+  Stage `forecast`: for each prospective cohort (DAIC-WOZ views) compute the label-free
+  re-identification probe and the honest subject-wise AUROC only, write forecasts.csv and its hash, and
+  COMMIT BEFORE the next stage. Stage `verify`: run the record-wise arm and compare to the forecast.
+splitters: [subject_wise, record_wise]   # record-wise is the object of study here, as in E1
+models: [logreg, rf, xgboost]
+seeds: [0, 1, 2]
+synthetic_subjects: 50
+synthetic_grid: {icc: [0.2, 0.5, 0.8], windows_per_subject: [4, 12, 24], signal: [0.0, 0.6, 1.2]}
+development_cohorts: [depresjon, psykose, hyperaktiv, obf_psychiatric]
+prospective_cohorts: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_embed]

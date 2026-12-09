@@ -1,0 +1,24 @@
+inherit: base.yaml
+experiment: E8
+leakage_is_estimand: true
+description: >
+  Multiverse / specification curve. Fitting factors are crossed; level, threshold and metric are
+  derived without refitting. Reports the share of variance in reported performance each analytic
+  choice explains, and the best-of-multiverse ("what a paper could report") per splitting unit.
+cohorts: [depresjon, psykose, hyperaktiv, daicwoz_fused]
+splitters: [subject_wise, record_wise]
+factors:
+  split: [subject_wise, record_wise]
+  model: [logreg, rf, xgboost, svm_rbf, knn]
+  resample: [none, smote]
+  n_splits: [5, 10]
+  seed: [0, 1, 2]
+feature_sets:
+  depresjon: &acti
+    all: [mean, sd, cv, median, p10, p90, max, skew, kurtosis, prop_zero, mean_log1p, sd_log1p, day_mean, night_mean, night_day_ratio, night_prop_zero, M10, L5, relative_amplitude, IV, m10_onset_sin, m10_onset_cos, acf_5, acf_60, psd_mean, dominant_period_min, n_transitions, missing_frac]
+    distributional: [mean, sd, cv, median, p10, p90, max, skew, kurtosis, prop_zero, mean_log1p, sd_log1p]
+    circadian_daynight: [day_mean, night_mean, night_day_ratio, night_prop_zero, M10, L5, relative_amplitude, IV, m10_onset_sin, m10_onset_cos]
+    temporal_spectral: [acf_5, acf_60, psd_mean, dominant_period_min, n_transitions, missing_frac]
+  psykose: *acti
+  hyperaktiv: *acti
+n_boot: 0

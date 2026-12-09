@@ -1,0 +1,8 @@
+inherit: base.yaml
+experiment: E12
+description: Participant-level learning curves (inverse power law extrapolation) and Riley minimum sample size from the honest AUROC.
+cohorts: [depresjon, psykose, hyperaktiv, obf_psychiatric, daicwoz_fused]
+models: [logreg, xgboost]
+seeds: [0, 1, 2, 3, 4]
+n_sizes: 6
+target_auroc: 0.80
