@@ -165,10 +165,11 @@ Tries the official Simula / Zenodo downloads first, then Kaggle mirrors. Ends wi
 If a cohort fails, download it manually to Drive and set `LOCAL_ACTIGRAPHY` above.
 """)
 code("""
+import shlex
 args = ["--actigraphy"]
 if have_kaggle: args.append("--kaggle")
 for k, v in LOCAL_ACTIGRAPHY.items(): args += ["--local", f"{k}={v}"]
-!python colab/fetch_data.py {" ".join(args)}
+!python colab/fetch_data.py {" ".join(shlex.quote(a) for a in args)}
 """)
 
 md("""
@@ -176,10 +177,11 @@ md("""
 Only the files the experiments need (transcript, COVAREP, formant, CLNF/OpenFace) are pulled out of each session archive with HTTP range requests, so this is much smaller than the full 90 GB corpus. Re-running resumes where it stopped.
 """)
 code("""
+import shlex
 args = ["--daic"] + (["--daic-source", DAIC_SOURCE] if DAIC_SOURCE else [])
 if FETCH_EDAIC:
     args += ["--edaic"] + (["--edaic-source", EDAIC_SOURCE] if EDAIC_SOURCE else [])
-!python colab/fetch_data.py {" ".join(args)} --workers 6
+!python colab/fetch_data.py {" ".join(shlex.quote(a) for a in args)} --workers 6
 """)
 
 md("""
