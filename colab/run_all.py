@@ -139,6 +139,15 @@ def print_hashes(*files: Path) -> None:
 
 
 # --------------------------------------------------------------------------------- steps
+def cnn_step(cfg: str, profile: str):
+    """The 1D-CNN needs torch (pre-installed on Colab). Without it, skip and leave the step unfinished."""
+    import importlib.util
+    if importlib.util.find_spec("torch") is None:
+        print("[run_all] E1_cnn skipped: torch is not installed (pip install -e '.[cnn]'); re-run later to add it.")
+        return "skip"
+    run_cfg(cfg, profile)
+
+
 def steps(profile: str, registered: bool):
     daic_raw, edaic_raw = ROOT / "data" / "raw" / "daicwoz", ROOT / "data" / "raw" / "edaic"
     S = []
@@ -146,7 +155,7 @@ def steps(profile: str, registered: bool):
     S.append(("prepare_actigraphy", "A", lambda: mlmh("prepare")))
     S.append(("cohort_table", "A", lambda: run_cfg("cohort_table.yaml", profile)))
     for c in ("e1_split_leakage.yaml", "e1_cnn_raw.yaml", "e2_external_val.yaml", "e3_calibration.yaml", "e4_fairness_sex.yaml", "e5_obf_transdiagnostic.yaml", "e6_ablation.yaml"):
-        S.append((c.split("_")[0].upper() + ("_cnn" if "cnn" in c else ""), "A", lambda c=c: run_cfg(c, profile)))
+        S.append((c.split("_")[0].upper() + ("_cnn" if "cnn" in c else ""), "A", lambda c=c: cnn_step(c, profile) if "cnn" in c else run_cfg(c, profile)))
     S.append(("retable", "A", lambda: mlmh("retable")))
     # ---- DAIC-WOZ / E-DAIC preparation ----
     def prep_daic():
