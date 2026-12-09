@@ -204,7 +204,7 @@ def fetch_zenodo_obf() -> bool:
 
 
 def fetch_kaggle(name: str, explicit: str | None = None) -> bool:
-    if not (os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY")) and not (Path.home() / ".kaggle" / "kaggle.json").exists():
+    if not (os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY")) and not os.environ.get("KAGGLE_API_TOKEN") and not (Path.home() / ".kaggle" / "kaggle.json").exists():
         log(f"{name}: no Kaggle credentials; skipping Kaggle fallback")
         return False
     refs = [explicit] if explicit else []
