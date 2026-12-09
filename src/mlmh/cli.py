@@ -48,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     dp.add_argument("--suffix", default="", help="appended to the corpus name of the written views, e.g. _chunk")
     dp.add_argument("--synthetic", action="store_true")
 
+    de = sub.add_parser("daic-embed", help="frozen sentence-embedding view of DAIC-WOZ (needs sentence-transformers; uses GPU if present)")
+    de.add_argument("--root", required=True)
+    de.add_argument("--corpus", default="daicwoz")
+    de.add_argument("--model", default="sentence-transformers/all-MiniLM-L6-v2")
+    de.add_argument("--synthetic", action="store_true")
+
     ds_ = sub.add_parser("daic-synth", help="write a tiny synthetic DAIC-WOZ-shaped corpus under data/synthetic/daicwoz")
     ds_.add_argument("--n", type=int, default=40)
 
@@ -68,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
         from .data.synthetic_daic import generate_daic
 
         print(f"[daic-synth] {generate_daic(root / 'data' / 'synthetic' / 'daicwoz', n_sessions=a.n)}")
+        return 0
+    if a.cmd == "daic-embed":
+        from .data.daic_embed import prepare_embeddings
+
+        prepare_embeddings(Path(a.root), ex.processed_dir({"synthetic": a.synthetic, "processed_dir": "data/processed"}), corpus=a.corpus, model_name=a.model)
         return 0
     if a.cmd == "daic-prepare":
         from .data.daicwoz import prepare_daic

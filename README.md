@@ -34,6 +34,7 @@ contribution). The revision plan, the lapse analysis, the new experiments and th
 | [`02_extended_experiments.md`](docs/revision/02_extended_experiments.md) | E7-E12 design: the identity-leakage law (with prospective freeze/forecast/verify), multiverse, DAIC-WOZ audit and DAIC-WOZ to E-DAIC transport, decision curves, nested tuning, sample size; run order |
 | [`03_venue_strategy.md`](docs/revision/03_venue_strategy.md) | Q1 hybrid venues with a free route and their speed metrics; recommended target and framing; cover-letter skeleton |
 | [`04_daicwoz_runbook.md`](docs/revision/04_daicwoz_runbook.md) | How to prepare DAIC-WOZ / E-DAIC without redistributing them |
+| [`05_colab_guide.md`](docs/revision/05_colab_guide.md) | One-notebook Google Colab run of everything ([`colab/mlmh_colab.ipynb`](colab/mlmh_colab.ipynb)): dataset download (Simula/Zenodo/Kaggle, DAIC-WOZ portal), resumable E1-E12 with Drive checkpoints, E7 registration pause, output zip to upload for manuscript compilation |
 
 New commands: `python -m mlmh daic-prepare --root <daicwoz folder>`, `python -m mlmh daic-synth`, and
 `python -m mlmh run configs/e{7,8,9,10,11,12}_*.yaml` (E7 takes `--stage fit|forecast|verify`).

@@ -90,7 +90,10 @@ def run_e7(cfg: dict) -> pd.DataFrame:
                 r["set"] = "synthetic"; rows.append(r)
                 print(f"[E7 fit] {r['cohort']:>22} {model:>8} pi={r['probe_pi']:.2f} honest={r['honest']:.3f} observed={r['observed']:+.3f}")
         for cohort in cfg.get("development_cohorts", []):
-            ds = load_processed(cfg, cohort)
+            try:
+                ds = load_processed(cfg, cohort)
+            except FileNotFoundError as e:
+                print(f"[E7 fit] skip {cohort}: {e}"); continue
             for model in models:
                 r = _e7_row(ds, cohort, model, cfg, run_leaky=True)
                 r["set"] = "development"; rows.append(r)
@@ -178,7 +181,10 @@ def run_e8(cfg: dict) -> pd.DataFrame:
     f = cfg["factors"]
     rows = []
     for cohort in cfg["cohorts"]:
-        ds0 = load_processed(cfg, cohort)
+        try:
+            ds0 = load_processed(cfg, cohort)
+        except FileNotFoundError as e:
+            print(f"[E8] skip {cohort}: {e}"); continue
         fsets = cfg.get("feature_sets", {}).get(cohort, {"all": ds0.feature_names})
         for split, model, fs, resample, k, seed in itertools.product(f["split"], f["model"], list(fsets), f["resample"], f["n_splits"], f["seed"]):
             cols = [c for c in fsets[fs] if c in ds0.feature_names] or ds0.feature_names
@@ -395,7 +401,10 @@ def run_e11(cfg: dict) -> pd.DataFrame:
     out = results_dir(cfg, "E11")
     rows = []
     for cohort in cfg["cohorts"]:
-        ds = load_processed(cfg, cohort)
+        try:
+            ds = load_processed(cfg, cohort)
+        except FileNotFoundError as e:
+            print(f"[E11] skip {cohort}: {e}"); continue
         for model in cfg["models"]:
             pred, choices = selection_arms(ds, model, list(cfg["seeds"]), grid=cfg.get("grids", {}).get(model), n_outer=cfg.get("n_splits", 5), n_inner=cfg.get("n_inner", 4))
             choices.assign(cohort=cohort, model=model).to_csv(out / f"choices.{cohort}.{model}.csv", index=False)
@@ -421,7 +430,10 @@ def run_e12(cfg: dict) -> pd.DataFrame:
     out = results_dir(cfg, "E12")
     rows, curves = [], []
     for cohort in cfg["cohorts"]:
-        ds = load_processed(cfg, cohort)
+        try:
+            ds = load_processed(cfg, cohort)
+        except FileNotFoundError as e:
+            print(f"[E12] skip {cohort}: {e}"); continue
         lab = ds.subject_labels()
         prev, n_pred = float(lab.mean()), ds.X.shape[1]
         for model in cfg["models"]:

@@ -2,6 +2,6 @@ inherit: base.yaml
 experiment: E1
 run_name: E1_daic
 description: E1 design (segment-wise vs participant-wise CV) on every DAIC-WOZ view.
-cohorts: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer]
+cohorts: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_embed]
 splitters: [subject_wise, record_wise]
 models: [majority, logreg, rf, xgboost]

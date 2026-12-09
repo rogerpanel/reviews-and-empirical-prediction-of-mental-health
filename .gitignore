@@ -9,3 +9,6 @@ __pycache__/
 .pytest_cache/
 # Per-window predictions carry participant IDs (derived data); never pushed
 results/*/E*/predictions/
+configs/_colab/
+data/downloads/
+mlmh_outputs_*.zip

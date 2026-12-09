@@ -13,4 +13,4 @@ seeds: [0, 1, 2]
 synthetic_subjects: 50
 synthetic_grid: {icc: [0.2, 0.5, 0.8], windows_per_subject: [4, 12, 24], signal: [0.0, 0.6, 1.2]}
 development_cohorts: [depresjon, psykose, hyperaktiv, obf_psychiatric]
-prospective_cohorts: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer]
+prospective_cohorts: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_embed]

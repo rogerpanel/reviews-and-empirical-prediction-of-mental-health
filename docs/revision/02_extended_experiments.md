@@ -205,6 +205,11 @@ best-of-grid minus nested gap is the winner's curse.
 
 ## 9. Run order on real data
 
+**Recommended route: Google Colab.** `colab/mlmh_colab.ipynb` downloads every dataset and runs the order
+below automatically, in three resumable parts: A = up to the E7 freeze, B = E7 forecast, then you register
+the files, C = everything else. A final cell downloads the output zip. See `05_colab_guide.md`.
+The manual commands below are what the notebook runs, for use on your own machine.
+
 Run these from the repository root, on a machine that holds the data.
 
 1. Actigraphy. Run E7 only up to the freeze at this point; forecast and verify come after DAIC-WOZ is

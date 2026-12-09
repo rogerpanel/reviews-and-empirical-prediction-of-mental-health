@@ -44,22 +44,27 @@ class Conv1DClassifier(BaseEstimator, ClassifierMixin):
         X = np.nan_to_num(np.asarray(X, dtype=np.float32), nan=0.0)
         y = np.asarray(y)
         self.classes_ = np.unique(y)
-        self.net_ = self._build(X.shape[1])
+        # GPU when available (Colab); MLMH_DEVICE=cpu forces CPU.  Same seed -> same init on either device.
+        want = os.environ.get("MLMH_DEVICE", "auto")
+        self.device_ = "cuda" if (want in ("auto", "cuda") and torch.cuda.is_available()) else "cpu"
+        if self.device_ == "cuda":
+            torch.cuda.manual_seed_all(self.seed)
+        self.net_ = self._build(X.shape[1]).to(self.device_)
         opt = torch.optim.Adam(self.net_.parameters(), lr=self.lr, weight_decay=1e-4)
-        Xt = torch.from_numpy(X).unsqueeze(1)
+        Xt = torch.from_numpy(X).unsqueeze(1).to(self.device_)
         if self.n_classes > 2:
-            yt = torch.from_numpy(y.astype(np.int64))
+            yt = torch.from_numpy(y.astype(np.int64)).to(self.device_)
             loss_fn = torch.nn.CrossEntropyLoss()
         else:
-            yt = torch.from_numpy(y.astype(np.float32)).unsqueeze(1)
+            yt = torch.from_numpy(y.astype(np.float32)).unsqueeze(1).to(self.device_)
             pos = float(y.mean())
-            pw = torch.tensor([(1 - pos) / max(pos, 1e-6)])
+            pw = torch.tensor([(1 - pos) / max(pos, 1e-6)], device=self.device_)
             loss_fn = torch.nn.BCEWithLogitsLoss(pos_weight=pw)
         n = len(Xt)
         g = torch.Generator().manual_seed(self.seed)
         self.net_.train()
         for _ in range(self.epochs):
-            perm = torch.randperm(n, generator=g)
+            perm = torch.randperm(n, generator=g).to(self.device_)
             for i in range(0, n, self.batch_size):
                 idx = perm[i : i + self.batch_size]
                 if len(idx) < 2:
@@ -77,11 +82,11 @@ class Conv1DClassifier(BaseEstimator, ClassifierMixin):
         X = np.nan_to_num(np.asarray(X, dtype=np.float32), nan=0.0)
         self.net_.eval()
         with torch.no_grad():
-            out = self.net_(torch.from_numpy(X).unsqueeze(1))
+            out = self.net_(torch.from_numpy(X).unsqueeze(1).to(getattr(self, "device_", "cpu")))
             if self.n_classes > 2:
-                p = torch.softmax(out, dim=1).numpy()
+                p = torch.softmax(out, dim=1).cpu().numpy()
             else:
-                p1 = torch.sigmoid(out).numpy().ravel()
+                p1 = torch.sigmoid(out).cpu().numpy().ravel()
                 p = np.column_stack([1 - p1, p1])
         return p
 

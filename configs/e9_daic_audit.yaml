@@ -6,7 +6,7 @@ description: >
   best pipeline on the 35-participant dev set, and DAIC-WOZ -> E-DAIC transport on the shared chunked
   text view with the overlapping participants dropped from (clean) or kept in (contaminated) the test set.
   Segment-wise vs participant-wise CV on DAIC-WOZ runs through E1 (configs/e1_daic.yaml).
-views: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_meta]
+views: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_meta, daicwoz_embed]
 models: [logreg, rf, xgboost]
 seeds: [0, 1, 2, 3, 4]
 n_boot: 1000

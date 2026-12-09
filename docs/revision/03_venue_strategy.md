@@ -25,6 +25,16 @@ minor revisions. The revision plan below is designed to minimise the chance of a
 speed outranks length, choose **IJMI or JCE** and compress the paper to 3,000 words, moving E5, E6, E8 and
 the full DAIC tables to the supplement.
 
+**Pre-submission timeline with the Colab route** (counted from the day you open the notebook):
+
+| Day | Step |
+|---|---|
+| 0 | `quick` profile smoke run on Colab (about 30 min), then the `standard` run Parts A and B |
+| 0–1 | Register the E7 freeze and forecast files (GitHub commit or OSF), then run Part C and download `mlmh_outputs_*.zip` |
+| 1–7 | Claude compiles the results into the manuscript and supplement; you check the numbers against `MANIFEST.txt` |
+| 7–14 | Co-author read, PRISMA/κ fixes for the evidence audit (L3), anonymisation if double-blind (L11), cover letter |
+| ~14 | Submit; the journal clock (3.5–5 months to acceptance) starts here |
+
 ## Recommendation
 
 **Submit to the Journal of Biomedical Informatics first**, provided its 2025 JCR quartile is Q1 when you

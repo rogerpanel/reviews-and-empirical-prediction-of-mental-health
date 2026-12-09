@@ -36,6 +36,8 @@ experiments E7–E12 are designed to supply it.
 | L11 | **Double-blind exposure** | The public repo (with names) is indexed and contains the results | Breaks blinding at double-blind venues | Check whether the target is single- or double-blind. If double-blind, make the repo private or anonymise it (e.g. anonymous.4open.science) until acceptance |
 | L12 | **Statistical details reviewers will query** | Seed-ensembled OOF predictions bootstrapped as if a single model; per-cohort tests without multiplicity statement; ECE with 10 bins on ~55 participants | Ensembling over seeds changes the estimator. ECE is unstable at n ≈ 55 | Report the single-seed distribution as primary and the ensemble as sensitivity; use smoothed (loess) calibration curves and the calibration slope/intercept at participant level; state the estimands in advance (E7 freeze) |
 
+*Which Colab step fixes which lapse: see the mapping table in `05_colab_guide.md` §5.*
+
 ## 3. What the 2025–2026 literature already covers (so you do not claim it)
 
 **Actigraphy cohorts**

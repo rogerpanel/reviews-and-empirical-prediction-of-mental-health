@@ -8,7 +8,15 @@
 - Keep any GitHub copy of the data in a **private** repository, and check that your EULA permits even that.
   The safest route is to run the pipeline on your own machine or a private Colab session.
 
-## 1. Download (your machine)
+## 1. Download
+
+**On Colab (recommended):** `python colab/fetch_data.py --daic --edaic` logs in with `DAIC_USER` /
+`DAIC_PASS` (Colab Secrets) and crawls the portal listing. It pulls only the members the loader reads out of
+each `XXX_P.zip` (transcript, COVAREP, formant, CLNF/OpenFace) using HTTP range requests, then fetches the
+split CSVs and checks the session counts. It resumes after an interruption. If the portal layout differs,
+copy the archives to Drive and pass `--daic-source /content/drive/MyDrive/daicwoz`. See `05_colab_guide.md`.
+
+**By hand (your machine):**
 
 From https://dcapswoz.ict.usc.edu/wwwdaicwoz/ download:
 - `300_P.zip` … `492_P.zip` (189 sessions);
@@ -27,7 +35,7 @@ Check against the documentation:
 - the label column names match;
 - the known-issue sessions match the list in `src/mlmh/data/daicwoz.py` (`KNOWN_ISSUES`).
 
-## 2. Prepare (your machine, about 30–60 minutes)
+## 2. Prepare (about 30–60 minutes; on Colab this is the `prepare_daic` step of `run_all.py`)
 
 Install the package from the repository root:
 
@@ -66,12 +74,19 @@ audio features differ between the corpora (COVAREP vs eGeMAPS).
 
 ## 3. Run (order matters for E7)
 
-Follow `02_extended_experiments.md` §9. The one rule that cannot be broken: **commit
+On Colab: Part A ends at `FREEZE`, Part B at `FORECAST`. Register the downloaded `law_frozen.json`,
+`forecasts.csv` and `forecasts.sha256`, then run Part C with `--registered`. By hand: follow
+`02_extended_experiments.md` §9. The one rule that cannot be broken: **commit
 `results/real/E7/law_frozen.json` before `--stage forecast`, and commit `forecasts.csv` before
 `--stage verify`.** The prospective claim rests on those commit timestamps. Also upload both files to an
 OSF registration for an independent timestamp.
 
 ## 4. Bringing results back for the manuscript
+
+On Colab, the last notebook cell (`colab/package_outputs.py`) builds `mlmh_outputs_<stamp>.zip` with exactly
+the aggregate files listed below, plus a sha256 manifest. It excludes predictions, features and raw data.
+Upload that zip to Claude.
+
 
 Commit only `results/real/E*/` (aggregate CSVs, manifests, the frozen law and forecasts) and the
 regenerated `paper/empirical/{tables,figures}`. Prediction files under `results/real/E*/predictions/`
