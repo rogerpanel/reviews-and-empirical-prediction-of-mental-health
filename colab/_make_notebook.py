@@ -56,6 +56,26 @@ drive.mount("/content/drive")
 os.makedirs(DRIVE_DIR, exist_ok=True)
 """)
 
+md("""## 0.3b Map your dataset folder on Drive
+Lists every sub-folder of `DATASETS_DIR` with its file count, size and a few example names, so the right paths can be set in cell 0.2. Only file names and sizes are read.""")
+code(r"""
+DATASETS_DIR = "/content/drive/MyDrive/Mental_Health_Datasets"
+import re
+from collections import defaultdict
+stats = defaultdict(lambda: [0, 0, []])
+for root, dirs, fns in os.walk(DATASETS_DIR):
+    rel = os.path.relpath(root, DATASETS_DIR)
+    key = "/".join(rel.split(os.sep)[:2]) if rel != "." else "."
+    for f in fns:
+        st = stats[key]; st[0] += 1; st[1] += os.path.getsize(os.path.join(root, f))
+        if len(st[2]) < 4: st[2].append(f)
+for k in sorted(stats):
+    n, b, ex = stats[k]
+    print(f"{k:55s} {n:6d} files {b/1e9:8.2f} GB   e.g. {', '.join(ex)}")
+sess = [os.path.join(r, f) for r, _, fs in os.walk(DATASETS_DIR) for f in fs if re.match(r"\d{3}_P\.(zip|tar\.gz|tar)$", f)]
+print("\nDAIC/E-DAIC session archives found:", len(sess), "in", sorted({os.path.dirname(x) for x in sess}))
+""")
+
 md("""## 0.4 Get the code and install
 A red pip message that *google-colab / cudf require pandas 2.x but you have pandas 3.0.5* is expected and harmless: the experiments run as separate `python -m mlmh` processes with the pinned versions (pandas 3.0.5, numpy 2.4.6, scikit-learn 1.9.0) that the paper's numbers are reproduced with, and the Colab helpers used here (Drive, Secrets, file download) do not depend on pandas. If Colab offers *Restart session*, you may accept it; then just continue with the next cell.""")
 code("""

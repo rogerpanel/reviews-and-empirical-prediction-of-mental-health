@@ -59,6 +59,7 @@ DAIC_URL = "https://dcapswoz.ict.usc.edu/wwwdaicwoz/"
 EDAIC_URL = "https://dcapswoz.ict.usc.edu/wwwedaic/"
 WANTED = ("_TRANSCRIPT.csv", "_Transcript.csv", "_COVAREP.csv", "_FORMANT.csv", "_CLNF_AUs.csv", "_CLNF_AUs.txt",
           "_CLNF_gaze.txt", "_CLNF_pose.txt", "_OpenFace2.1.0_Pose_gaze_AUs.csv")
+SPLIT_CSV_RE = re.compile(r"(split|detailed_lables|detailed_labels|metadata_mapped)[^/]*\.csv$", re.I)
 SESSION_RE = re.compile(r"(?:^|/)(\d{3})_P\.(zip|tar\.gz|tgz|tar)$", re.I)
 
 
@@ -332,9 +333,20 @@ def fetch_session(url: str, out_root: Path, auth) -> str:
 def fetch_daic(base_url: str, out_root: Path, auth, workers: int = 4, local_source: Path | None = None) -> dict:
     out_root.mkdir(parents=True, exist_ok=True)
     if local_source:
-        archives = sorted(p for p in Path(local_source).rglob("*") if SESSION_RE.search(p.name))
+        archives = sorted(p for p in Path(local_source).rglob("*") if SESSION_RE.search(p.name) and not p.name.startswith("._"))
+        by_id: dict[str, list[Path]] = {}
+        for arc in archives:
+            by_id.setdefault(SESSION_RE.search(arc.name).group(1), []).append(arc)
+        dup = {k: v for k, v in by_id.items() if len(v) > 1}
+        if dup:
+            k, v = next(iter(dup.items()))
+            raise SystemExit(f"{len(dup)} session ids occur more than once under {local_source}, e.g. {k}: "
+                             + ", ".join(str(x) for x in v[:3])
+                             + "\nPoint DAIC_SOURCE / EDAIC_SOURCE at the specific sub-folder of each corpus "
+                               "(DAIC-WOZ and E-DAIC reuse ids 300-492).")
         for f in Path(local_source).rglob("*.csv"):
-            shutil.copy2(f, out_root / f.name)
+            if SPLIT_CSV_RE.search(f.name) and f.stat().st_size < 5_000_000:
+                shutil.copy2(f, out_root / f.name)
         results = []
         for arc in archives:
             pid = SESSION_RE.search(arc.name).group(1)
