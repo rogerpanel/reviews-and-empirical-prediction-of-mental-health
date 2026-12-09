@@ -66,6 +66,21 @@ Then set `REGISTERED = True`. Without it, Part C runs everything except `E7_veri
 | You want to re-run one step | Run `!python colab/run_all.py --profile standard --force E9 --only E9 --drive $DRIVE_DIR`. |
 | You run out of GPU time | Everything after `prepare_daic` also runs on a CPU runtime. Switch the runtime type and re-run the cells. |
 
+## 3b. DAIC-WOZ when Colab gets HTTP 403 (works in your browser)
+
+The portal can refuse requests from cloud machines while your own browser works. Use your own computer:
+
+```bash
+python colab/daic_slim_local.py --url https://dcapswoz.ict.usc.edu/wwwdaicwoz/ --out daicwoz_slim
+```
+
+This script needs only Python 3.9 or later; download it from the repository's `colab/` folder.
+- It streams each session archive (about 90 GB in total), keeps only the transcript, COVAREP, formant and CLNF files, and deletes each full download immediately.
+- It writes one slim `XXX_P.zip` per session plus the split CSVs, about 10–15 GB in all. Re-running it resumes where it stopped.
+- If you already downloaded the zips, run it with `--from-folder <folder>` instead of `--url`.
+
+Upload `daicwoz_slim` to `My Drive`, set `DAIC_SOURCE = "/content/drive/MyDrive/daicwoz_slim"` in cell 0.2, and run cell 0.7. Do the same with the E-DAIC link and `EDAIC_SOURCE` if you need E-DAIC. Keep the folder private: the licence forbids redistribution.
+
 ## 4. What comes back (upload this to Claude)
 
 `mlmh_outputs_<stamp>.zip`, which is also copied to `DRIVE_DIR`, contains:
