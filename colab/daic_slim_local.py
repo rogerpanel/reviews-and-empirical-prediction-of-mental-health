@@ -10,7 +10,8 @@ Upload the output folder to Google Drive (e.g. My Drive/daicwoz_slim) and set in
 
 Requirements: Python 3.9+ only (standard library). Usage:
     python daic_slim_local.py --url https://dcapswoz.ict.usc.edu/wwwdaicwoz/ --out daicwoz_slim
-    python daic_slim_local.py --from-folder ~/Downloads/daic_zips --out daicwoz_slim   # zips already downloaded
+    python daic_slim_local.py --from-folder ~/Downloads/daic_zips --out daicwoz_slim   # zips downloaded in a browser
+    (add --delete-originals to free disk space batch by batch; re-run after each batch of browser downloads)
 Re-running resumes: finished sessions are skipped. The DAIC-WOZ licence forbids redistribution: keep the
 output folder private (your own Drive only).
 """
@@ -76,6 +77,8 @@ def main() -> int:
     ap.add_argument("--url", help="your DAIC-WOZ (or E-DAIC) link, e.g. https://dcapswoz.ict.usc.edu/wwwdaicwoz/")
     ap.add_argument("--from-folder", help="folder of XXX_P.zip files you already downloaded")
     ap.add_argument("--out", required=True, help="output folder to upload to Google Drive")
+    ap.add_argument("--delete-originals", action="store_true",
+                    help="with --from-folder: delete each full zip once its slim copy is written (saves disk)")
     ap.add_argument("--keep-downloads", action="store_true", help="do not delete full archives after slimming")
     a = ap.parse_args()
     out = Path(a.out).expanduser(); out.mkdir(parents=True, exist_ok=True)
@@ -90,7 +93,10 @@ def main() -> int:
             pid = SESSION_RE.search(arc.name).group(1)
             if pid in done:
                 continue
-            log(f"{pid}: {slim(arc, out, pid)} files kept")
+            k = slim(arc, out, pid)
+            log(f"{pid}: {k} files kept")
+            if k and a.delete_originals:
+                arc.unlink()
     elif a.url:
         base = a.url.rstrip("/") + "/"
         with urllib.request.urlopen(base, timeout=60) as r:
