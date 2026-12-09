@@ -10,8 +10,8 @@
 
 ## 1. Download
 
-**On Colab (recommended):** `python colab/fetch_data.py --daic --edaic` logs in with `DAIC_USER` /
-`DAIC_PASS` (Colab Secrets) and crawls the portal listing. It pulls only the members the loader reads out of
+**On Colab (recommended):** `python colab/fetch_data.py --daic --edaic` uses the download link from your approval
+e-mail (`DAIC_URL`; no login needed for a standard grant, `DAIC_USER`/`DAIC_PASS` only if the link asks) and crawls the listing. It pulls only the members the loader reads out of
 each `XXX_P.zip` (transcript, COVAREP, formant, CLNF/OpenFace) using HTTP range requests, then fetches the
 split CSVs and checks the session counts. It resumes after an interruption. If the portal layout differs,
 copy the archives to Drive and pass `--daic-source /content/drive/MyDrive/daicwoz`. See `05_colab_guide.md`.

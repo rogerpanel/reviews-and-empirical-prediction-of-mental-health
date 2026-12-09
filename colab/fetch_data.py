@@ -17,8 +17,10 @@ Every step is idempotent: finished items are skipped on a re-run.  The script en
 ``python -m mlmh verify-data`` and prints exactly what was found.
 
 Credentials (never written to disk by this script, never printed):
-    DAIC_USER / DAIC_PASS                  environment variables (the notebook reads them from Colab
-                                           secrets) or ``--ask`` for an interactive prompt
+    DAIC_URL                               the private download link from your USC ICT approval e-mail
+                                           (default: the public wwwdaicwoz address). Most grants are
+                                           just this link, with no login: leave DAIC_USER/DAIC_PASS unset.
+    DAIC_USER / DAIC_PASS                  only if your link asks for a username/password (HTTP 401)
     KAGGLE_USERNAME / KAGGLE_KEY           only needed for the Kaggle fallback
 """
 from __future__ import annotations
@@ -252,7 +254,8 @@ def crawl(url: str, auth, depth: int = 2, seen: set | None = None) -> list[str]:
     seen.add(url)
     r = requests.get(url, auth=auth, timeout=60)
     if r.status_code == 401:
-        raise PermissionError("401 Unauthorized: check DAIC_USER / DAIC_PASS")
+        raise PermissionError(f"401 Unauthorized at {url}: this link needs a login; set DAIC_USER / DAIC_PASS, "
+                              "or check you used the exact link from your approval e-mail")
     r.raise_for_status()
     p = _Links()
     p.feed(r.text)
@@ -363,8 +366,8 @@ def main(argv=None) -> int:
     ap.add_argument("--local", action="append", default=[], help="install a cohort from a local zip/folder, e.g. psykose=/content/drive/MyDrive/psykose.zip")
     ap.add_argument("--daic", action="store_true", help="fetch DAIC-WOZ")
     ap.add_argument("--edaic", action="store_true", help="fetch E-DAIC (needs separate approval on the same portal)")
-    ap.add_argument("--daic-url", default=DAIC_URL)
-    ap.add_argument("--edaic-url", default=EDAIC_URL)
+    ap.add_argument("--daic-url", default=os.environ.get("DAIC_URL") or DAIC_URL)
+    ap.add_argument("--edaic-url", default=os.environ.get("EDAIC_URL") or EDAIC_URL)
     ap.add_argument("--daic-source", help="folder holding DAIC-WOZ XXX_P.zip archives + split CSVs (e.g. in Drive) instead of the portal")
     ap.add_argument("--edaic-source", help="same, for E-DAIC")
     ap.add_argument("--workers", type=int, default=4)
@@ -389,15 +392,12 @@ def main(argv=None) -> int:
             user = input("DAIC username: ")
             pw = getpass.getpass("DAIC password: ")
         auth = (user, pw) if user and pw else None
+        if auth is None:
+            log("DAIC: no login given; using the download link as-is (the normal case for USC ICT grants)")
         if a.daic:
-            if not a.daic_source and auth is None:
-                log("DAIC-WOZ: no credentials (set DAIC_USER / DAIC_PASS or use --ask) and no --daic-source")
-            else:
-                report["daicwoz"] = fetch_daic(a.daic_url, RAW / "daicwoz", auth, a.workers, Path(a.daic_source) if a.daic_source else None)
+            report["daicwoz"] = fetch_daic(a.daic_url, RAW / "daicwoz", auth, a.workers, Path(a.daic_source) if a.daic_source else None)
         if a.edaic:
-            if not a.edaic_source and auth is None:
-                log("E-DAIC: no credentials and no --edaic-source; skipped")
-            else:
+            if True:
                 try:
                     report["edaic"] = fetch_daic(a.edaic_url, RAW / "edaic", auth, a.workers, Path(a.edaic_source) if a.edaic_source else None)
                 except Exception as exc:  # noqa: BLE001

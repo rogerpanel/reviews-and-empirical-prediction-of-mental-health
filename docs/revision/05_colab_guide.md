@@ -17,7 +17,7 @@ Where each dataset comes from:
 1. **Open the notebook in Colab.** On GitHub, go to the branch `claude/gracious-archimedes-tl7hq8` and open `colab/mlmh_colab.ipynb`. Click **Open in Colab**, or in Colab use *File → Open notebook → GitHub*, paste the repo URL and pick the branch.
 2. **Choose a runtime.** Go to *Runtime → Change runtime type* and select an **L4 or A100 GPU with High-RAM**. Only the 1D-CNN (E1_cnn) and the sentence embeddings (`daicwoz_embed`) use the GPU. Everything else is CPU-bound scikit-learn or XGBoost, which runs on all cores (`n_jobs=-1`). These runtimes have the most vCPUs, and vCPUs decide the wall-clock time.
 3. **Add your credentials.** In the left sidebar, open 🔑 **Secrets** and add the names below. Turn on "Notebook access" for each.
-   - `DAIC_USER`, `DAIC_PASS`: your DAIC-WOZ portal login.
+   - DAIC-WOZ normally needs **no secret**: the grant is the link in your USC ICT approval e-mail. Paste it into `DAIC_URL` in cell 0.5. Add `DAIC_USER` / `DAIC_PASS` only if that link asks for a login in your browser.
    - `KAGGLE_USERNAME`, `KAGGLE_KEY`: optional. Get them from kaggle.com → Settings → API → *Create New Token*. They are only used if the Simula or Zenodo download fails.
 
    Credentials only ever become environment variables of the runtime. They are never written to disk, to Drive or to the output zip.
@@ -58,7 +58,7 @@ Then set `REGISTERED = True`. Without it, Part C runs everything except `E7_veri
 | Symptom | Fix |
 |---|---|
 | The runtime disconnects | Re-run from cell 0.1. Drive restores `results/real` and `data/processed/real`, and finished steps are skipped. Raw downloads are not kept on Drive because of the licence and their size. Re-running the fetch cells takes minutes, because only the needed members are pulled. |
-| A DAIC download fails with 401 | Wrong login. Check the Secrets values. |
+| A DAIC download fails with 401 | The link needs a login: add `DAIC_USER` / `DAIC_PASS` in Secrets, or check `DAIC_URL` is the exact link from the approval e-mail. |
 | A DAIC download fails with 404 or finds no sessions | The portal layout may differ. Download the `XXX_P.zip` archives and split CSVs to Drive yourself, then set `DAIC_SOURCE` (and `EDAIC_SOURCE`). |
 | A remote zip cannot use range requests | The fetcher falls back to streaming the whole archive, extracting what it needs and deleting the rest. This is slower but works. |
 | An actigraphy cohort is not found | Download it by hand: DEPRESJON/PSYKOSE from datasets.simula.no, OBF from Zenodo 13754984. Put it on Drive and set `LOCAL_ACTIGRAPHY = {"depresjon": "/content/drive/MyDrive/depresjon.zip", ...}`. |
