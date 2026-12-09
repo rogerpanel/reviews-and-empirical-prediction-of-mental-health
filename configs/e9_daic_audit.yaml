@@ -1,0 +1,15 @@
+inherit: base.yaml
+experiment: E9
+description: >
+  DAIC-WOZ protocol audit at participant level: official train->dev and train+dev->test per view
+  (including interviewer-only and metadata-only shortcut probes), the winner's curse of choosing the
+  best pipeline on the 35-participant dev set, and DAIC-WOZ -> E-DAIC transport on the shared chunked
+  text view with the overlapping participants dropped from (clean) or kept in (contaminated) the test set.
+  Segment-wise vs participant-wise CV on DAIC-WOZ runs through E1 (configs/e1_daic.yaml).
+views: [daicwoz_text, daicwoz_audio, daicwoz_visual, daicwoz_fused, daicwoz_interviewer, daicwoz_meta]
+models: [logreg, rf, xgboost]
+seeds: [0, 1, 2, 3, 4]
+n_boot: 1000
+transport_pairs:
+  - {train: daicwoz_chunk_text, test: edaic_chunk_text, test_split: test}   # autonomous-agent sessions only
+  - {train: daicwoz_chunk_text, test: edaic_chunk_text, test_split: all}    # every E-DAIC session: exposes the 300-492 overlap

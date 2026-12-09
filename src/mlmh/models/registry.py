@@ -29,6 +29,14 @@ def make_model(name: str, seed: int = 0, n_classes: int = 2):
         else:
             kw.update(objective="binary:logistic")
         return XGBClassifier(**kw)
+    if name == "svm_rbf":
+        from sklearn.svm import SVC
+
+        return SVC(C=1.0, gamma="scale", probability=True, class_weight="balanced", random_state=seed)
+    if name == "knn":
+        from sklearn.neighbors import KNeighborsClassifier
+
+        return KNeighborsClassifier(n_neighbors=15)
     if name == "mlp":
         return MLPClassifier(hidden_layer_sizes=(64, 32), alpha=1e-3, max_iter=2000, early_stopping=False, random_state=seed)
     if name == "cnn1d":
@@ -44,6 +52,8 @@ MODEL_INPUT = {
     "rf": "engineered",
     "xgboost": "engineered",
     "mlp": "engineered",
+    "svm_rbf": "engineered",
+    "knn": "engineered",
     "cnn1d": "raw",
 }
 
@@ -53,5 +63,7 @@ MODEL_LABELS = {
     "rf": "Random forest",
     "xgboost": "XGBoost",
     "mlp": "MLP",
+    "svm_rbf": "SVM (RBF)",
+    "knn": "k-NN (k=15)",
     "cnn1d": "1D-CNN",
 }

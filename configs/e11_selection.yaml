@@ -1,0 +1,7 @@
+inherit: base.yaml
+experiment: E11
+description: Nested subject-wise tuning (honest tuned ceiling) vs leaky inner tuning vs best-of-grid on the same outer folds.
+cohorts: [depresjon, psykose, hyperaktiv, daicwoz_fused]
+models: [logreg, rf, xgboost]
+seeds: [0, 1, 2]
+n_inner: 4
