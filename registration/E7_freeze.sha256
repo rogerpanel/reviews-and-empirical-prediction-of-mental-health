@@ -1,0 +1,7 @@
+# E7 identity-leakage law: FREEZE registration (Part A, profile "standard", Google Colab run)
+# Recorded before any E7 forecast or record-wise DAIC-WOZ model was produced.
+# The commit timestamp of this file is the registration time. Verify with: sha256sum <file>
+#
+# fit summary as printed by the run: lambda(all)=0.572  rmse=0.069  r=0.90  (E7_fit 38.1 min)
+ac135fa70ccc0628ea9d491bacc31d18996d78c49b2e764fc52a6062fad1a329  results/real/E7/law_frozen.json
+b39728dd6f4d0f9afe4d817cf1a7ebbce5449a45ff6cf02fd12f601675f7e710  results/real/E7/e7_development.csv
