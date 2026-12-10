@@ -40,13 +40,22 @@ PROFILE   = "standard"   # "quick" (smoke test, ~20 min), "standard" (paper numb
 BRANCH    = "claude/gracious-archimedes-tl7hq8"
 REPO_URL  = "https://github.com/rogerpanel/reviews-and-empirical-prediction-of-mental-health.git"
 DRIVE_DIR = "/content/drive/MyDrive/mlmh_run"   # checkpoints + outputs survive disconnects here
-USE_DAIC_LOGIN = False  # leave False: your DAIC-WOZ link has no username/password
-FETCH_EDAIC = True       # set False if you do not have E-DAIC approval (E9 transport is then skipped)
-# Optional: if you already downloaded archives to Drive, point at them (folders with XXX_P.zip + split CSVs):
-DAIC_SOURCE  = ""        # e.g. "/content/drive/MyDrive/daicwoz"
-EDAIC_SOURCE = ""        # e.g. "/content/drive/MyDrive/edaic"
-# Optional: local actigraphy archives on Drive, e.g. {"depresjon": "/content/drive/MyDrive/depresjon.zip"}
-LOCAL_ACTIGRAPHY = {}
+USE_DAIC_LOGIN = False   # leave False: the DAIC-WOZ link has no username/password
+
+# Datasets already uploaded to Google Drive (used instead of downloading)
+D = "/content/drive/MyDrive/Mental_Health_Datasets"
+DAIC_SOURCE  = f"{D}/USC_dataset"   # 189 XXX_P.zip + split CSVs
+EDAIC_SOURCE = ""                   # no E-DAIC
+FETCH_EDAIC  = False                # E9 DAIC-WOZ -> E-DAIC transport is skipped
+LOCAL_ACTIGRAPHY = {
+    "depresjon":       f"{D}/depresjon.zip",
+    "psykose":         f"{D}/psykose.zip",
+    "obf_psychiatric": f"{D}/OBF-Psychiatric Dataset.zip",   # HYPERAKTIV (n=85) is built from this archive
+}
+
+print("PROFILE:", PROFILE, "| DAIC_SOURCE:", DAIC_SOURCE, "| FETCH_EDAIC:", FETCH_EDAIC)
+print("LOCAL_ACTIGRAPHY:", list(LOCAL_ACTIGRAPHY))
+print("Settings stored. (Paths are checked after Drive is mounted in cell 0.3.)")
 """)
 
 md("## 0.3 Mount Google Drive")
@@ -54,6 +63,9 @@ code("""
 from google.colab import drive
 drive.mount("/content/drive")
 os.makedirs(DRIVE_DIR, exist_ok=True)
+for name, path in [("DAIC_SOURCE", DAIC_SOURCE), ("EDAIC_SOURCE", EDAIC_SOURCE), *LOCAL_ACTIGRAPHY.items()]:
+    if path:
+        print(f"{name:16s} {'OK     ' if os.path.exists(path) else 'MISSING'} {path}")
 """)
 
 md("""## 0.3b Map your dataset folder on Drive
