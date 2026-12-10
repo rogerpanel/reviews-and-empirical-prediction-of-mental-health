@@ -152,8 +152,10 @@ def read_transcript(raw: bytes) -> pd.DataFrame:
     df = df.rename(columns=ren)
     if "speaker" not in df.columns:
         df["speaker"] = "Participant"
-    df["speaker"] = df["speaker"].astype(str).str.strip()
-    df["value"] = df["value"].astype(str).str.lower()
+    # Empty cells (e.g. a blank utterance) are NaN; under pandas 3 astype(str) keeps NaN, so fill first.
+    df["speaker"] = df["speaker"].fillna("").astype(str).str.strip()
+    df["value"] = df["value"].fillna("").astype(str).str.lower()
+    df = df[df["speaker"] != ""]
     df = df.dropna(subset=["start_time", "stop_time"]).sort_values("start_time").reset_index(drop=True)
     return df[["start_time", "stop_time", "speaker", "value"]]
 
