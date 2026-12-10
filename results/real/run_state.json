@@ -1,0 +1,35 @@
+{
+ "done": [
+  "prepare_actigraphy",
+  "cohort_table",
+  "E1",
+  "E1_cnn",
+  "E2",
+  "E3",
+  "E4",
+  "E5",
+  "E6",
+  "retable",
+  "prepare_daic",
+  "E7_fit",
+  "FREEZE",
+  "E7_forecast",
+  "FORECAST",
+  "E7_verify",
+  "E1_daic",
+  "E9",
+  "E11",
+  "E12",
+  "E10",
+  "E8",
+  "tripod"
+ ],
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpus": 8,
+  "gpu": "Tesla T4, 15360 MiB",
+  "git_sha": "966cd8b18ac97df7fe0bfd6e372911f5e5d47bfe"
+ },
+ "profile": "standard"
+}

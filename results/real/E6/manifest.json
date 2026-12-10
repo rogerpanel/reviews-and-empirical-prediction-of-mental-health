@@ -1,8 +1,8 @@
 {
-  "created_utc": "2026-09-15T10:05:59.734049+00:00",
-  "git_sha": "149e52ccc3ed49a43d270ad6e6dc93441ef904b1",
+  "created_utc": "2026-12-10T09:34:09.235628+00:00",
+  "git_sha": "966cd8b18ac97df7fe0bfd6e372911f5e5d47bfe",
   "git_dirty": true,
-  "config_hash": "10dbbe3fc2b60a12",
+  "config_hash": "09de435d8ac1905a",
   "config": {
     "data_root": "data/raw",
     "synthetic_root": "data/synthetic",
@@ -58,19 +58,19 @@
     "experiment": "E6",
     "description": "Feature-group, resampling and CV-scheme ablation under subject-wise CV (Part II robustness evidence).",
     "splitter": "subject_wise",
-    "_config_path": "/home/user/CV/mlmh-appraisal/configs/e6_ablation.yaml"
+    "_config_path": "/content/mlmh/configs/_colab/e6_ablation.yaml"
   },
-  "python": "3.11.15",
-  "platform": "Linux-6.18.44-fc-v33-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
   "package_versions": {
     "numpy": "2.4.6",
     "pandas": "3.0.5",
     "scikit-learn": "1.9.0",
     "xgboost": "3.2.0",
     "imbalanced-learn": "0.14.2",
-    "scipy": "1.17.1",
-    "matplotlib": "3.11.1",
-    "torch": "2.14.0"
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.0",
+    "torch": "2.14.1+cu130"
   },
   "dataset_checksums": {
     "depresjon/condition/condition_1.csv": "c250aad60d93a194b3df7cc4411c5f0780dc884dcdbdd4e23aee602d363f829e",

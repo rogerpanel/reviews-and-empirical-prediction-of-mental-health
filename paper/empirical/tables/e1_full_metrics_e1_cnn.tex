@@ -9,12 +9,24 @@
 \toprule
 Cohort & Model & Split & Accuracy & Macro-F1 & AUROC & Brier & Cal. slope & Cal. intercept & ECE \\
 \midrule
-depresjon & 1D-CNN & subject-wise & 0.621 & 0.596 & 0.611 & 0.313 & 0.12 & -1.80 & 0.254 \\
-depresjon & 1D-CNN & record-wise & 0.663 & 0.613 & 0.615 & 0.274 & 0.16 & -0.19 & 0.206 \\
-psykose & 1D-CNN & subject-wise & 0.737 & 0.701 & 0.744 & 0.213 & 0.25 & -0.42 & 0.166 \\
-psykose & 1D-CNN & record-wise & 0.728 & 0.719 & 0.834 & 0.220 & 0.39 & -2.30 & 0.202 \\
-hyperaktiv & 1D-CNN & subject-wise & 0.495 & 0.459 & 0.481 & 0.452 & -0.02 & -420.23 & 0.435 \\
-hyperaktiv & 1D-CNN & record-wise & 0.507 & 0.491 & 0.510 & 0.404 & 0.00 & 0.89 & 0.361 \\
+depresjon & Majority class & subject-wise & 0.653 & 0.395 & 0.482 & 0.227 & -4.01 & -0.00 & 0.000 \\
+depresjon & Majority class & record-wise & 0.653 & 0.395 & 0.499 & 0.227 & 0.29 & 0.00 & 0.000 \\
+depresjon & Logistic regression & subject-wise & 0.719 & 0.704 & 0.775 & 0.192 & 0.57 & -0.58 & 0.107 \\
+depresjon & Logistic regression & record-wise & 0.762 & 0.750 & 0.840 & 0.164 & 0.90 & -0.62 & 0.096 \\
+depresjon & 1D-CNN & subject-wise & 0.618 & 0.580 & 0.620 & 0.319 & 0.14 & -1.32 & 0.289 \\
+depresjon & 1D-CNN & record-wise & 0.663 & 0.622 & 0.670 & 0.258 & 0.26 & -0.67 & 0.191 \\
+psykose & Majority class & subject-wise & 0.661 & 0.398 & 0.477 & 0.224 & -3.96 & 0.00 & 0.000 \\
+psykose & Majority class & record-wise & 0.661 & 0.398 & 0.499 & 0.224 & 0.31 & 0.00 & 0.000 \\
+psykose & Logistic regression & subject-wise & 0.852 & 0.837 & 0.902 & 0.118 & 0.88 & -0.61 & 0.087 \\
+psykose & Logistic regression & record-wise & 0.867 & 0.854 & 0.926 & 0.103 & 1.07 & -0.62 & 0.076 \\
+psykose & 1D-CNN & subject-wise & 0.752 & 0.707 & 0.785 & 0.197 & 0.37 & -0.24 & 0.157 \\
+psykose & 1D-CNN & record-wise & 0.727 & 0.718 & 0.832 & 0.217 & 0.40 & -2.14 & 0.199 \\
+hyperaktiv & Majority class & subject-wise & 0.504 & 0.335 & 0.496 & 0.250 & 0.00 & 0.00 & 0.000 \\
+hyperaktiv & Majority class & record-wise & 0.504 & 0.335 & 0.496 & 0.250 & 0.00 & 0.00 & 0.000 \\
+hyperaktiv & Logistic regression & subject-wise & 0.478 & 0.477 & 0.479 & 0.279 & -0.14 & -0.02 & 0.140 \\
+hyperaktiv & Logistic regression & record-wise & 0.543 & 0.543 & 0.583 & 0.250 & 0.22 & 0.02 & 0.075 \\
+hyperaktiv & 1D-CNN & subject-wise & 0.506 & 0.438 & 0.504 & 0.440 & 0.00 & -11213963072152540.00 & 0.422 \\
+hyperaktiv & 1D-CNN & record-wise & 0.510 & 0.493 & 0.523 & 0.369 & 0.04 & -0.61 & 0.310 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}

@@ -1,0 +1,20 @@
+\begin{table*}[!t]
+\centering
+\caption{Clinical utility and sample size of the honest (participant-wise) models at participant level. Predicted probabilities were recalibrated to screening prevalences of 5\% and 10\% by a prior shift before decision analysis.}\label{tab:utility}
+\footnotesize
+\begin{tabular}{llrrrrcrr}
+\toprule
+Dataset / view & Model & Sens. at 90\% spec. & PPV at 5\% & PPV at 10\% & Positives per true case$^{a}$ & Net-benefit range at 5\%$^{b}$ & $n$ available & $n$ required$^{c}$ \\
+\midrule
+DEPRESJON & LR & 0.78 & 0.29 & 0.47 & 3.4 & 0.02--0.60 & 55 & 562 \\
+PSYKOSE & LR & 0.95 & 0.33 & 0.51 & 3.0 & 0.02--0.60 & 54 & 471 \\
+HYPERAKTIV & LR & 0.13 & 0.07 & 0.13 & 15.2 & 0.08--0.08 & 85 & $>$5,000 \\
+\midrule
+DAIC-WOZ: sentence embeddings & XGB & 0.43 & 0.19 & 0.33 & 5.4 & 0.05--0.06 & 178 & -- \\
+DAIC-WOZ: lexical text & XGB & 0.23 & 0.11 & 0.20 & 9.4 & 0.03--0.07 & 178 & -- \\
+DAIC-WOZ: fused & LR & 0.17 & 0.08 & 0.16 & 12.2 & 0.05--0.05 & 178 & $>$5,000 \\
+DAIC-WOZ: interviewer prompts & LR & 0.26 & 0.12 & 0.23 & 8.2 & none & 178 & -- \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize $^{a}$Positive screens per true case at 5\% prevalence and 90\% specificity. $^{b}$Threshold probabilities at which the model's net benefit exceeds both `refer all' and `refer none'. $^{c}$Minimum development sample by the criteria of Riley et al. (shrinkage $\geq$0.9, optimism in $R^2 \leq$0.05, prevalence within $\pm$0.05) at the observed honest AUROC and the number of candidate predictors; `--' not computed for this view.}
+\end{table*}

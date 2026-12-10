@@ -1,0 +1,30 @@
+{
+ "depresjon": {
+  "n_subjects": 55,
+  "n_cases": 23,
+  "n_windows": 1034,
+  "windows_per_subject_median": 15.0,
+  "subjects_with_no_valid_window": 0
+ },
+ "psykose": {
+  "n_subjects": 54,
+  "n_cases": 22,
+  "n_windows": 1021,
+  "windows_per_subject_median": 16.0,
+  "subjects_with_no_valid_window": 0
+ },
+ "hyperaktiv": {
+  "n_subjects": 85,
+  "n_cases": 45,
+  "n_windows": 502,
+  "windows_per_subject_median": 6.0,
+  "subjects_with_no_valid_window": 0
+ },
+ "obf_psychiatric": {
+  "n_subjects": 162,
+  "n_cases": 130,
+  "n_windows": 1882,
+  "windows_per_subject_median": 8.0,
+  "subjects_with_no_valid_window": 0
+ }
+}

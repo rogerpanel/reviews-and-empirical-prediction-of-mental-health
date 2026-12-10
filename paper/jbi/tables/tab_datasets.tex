@@ -1,0 +1,23 @@
+\begin{table*}[!t]
+\centering
+\caption{Datasets, repeated-measures structure and label-free identity statistics. Development cohorts (actigraphy; one window = one valid day) were used to fit the law; DAIC-WOZ views (one window = one interviewer question with the participant's answer) were used only for the prospective test.}\label{tab:data}
+\footnotesize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Dataset / view & Participants (cases) & Windows & Windows per participant$^{a}$ & Features & Median ICC(1) & $\pi$ & Chance \\
+\midrule
+DEPRESJON & 55 (23) & 1,034 & 15 & 28 & 0.23 & 0.30--0.38 & 0.021 \\
+PSYKOSE & 54 (22) & 1,021 & 16 & 28 & 0.20 & 0.33--0.39 & 0.021 \\
+HYPERAKTIV & 85 (45) & 502 & 6 & 28 & 0.38 & 0.21--0.22 & 0.012 \\
+OBF-Psychiatric & 162 (130) & 1,882 & 8 & 28 & 0.25 & 0.24--0.29 & 0.009 \\
+\midrule
+DAIC-WOZ: interviewer prompts only & 178 (53) & 8,091 & 44 & 21 & -0.00 & 0.01--0.01 & 0.006 \\
+DAIC-WOZ: sentence embeddings & 178 (53) & 8,091 & 44 & 384 & 0.02 & 0.04--0.08 & 0.006 \\
+DAIC-WOZ: lexical text & 178 (53) & 8,091 & 44 & 19 & 0.10 & 0.07--0.08 & 0.006 \\
+DAIC-WOZ: audio & 178 (53) & 8,091 & 44 & 32 & 0.52 & 0.83--0.86 & 0.006 \\
+DAIC-WOZ: visual & 178 (53) & 8,091 & 44 & 41 & 0.36 & 0.91--0.93 & 0.006 \\
+DAIC-WOZ: fused (text+audio+visual) & 178 (53) & 8,091 & 44 & 92 & 0.34 & 0.97--0.98 & 0.006 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize $^{a}$Median. ICC(1): one-way random-effects intraclass correlation, median over features. $\pi$: top-1 re-identification accuracy of the probe on held-out windows under record-wise folds (range over probe families); Chance: expected accuracy of guessing in proportion to participant frequency. HYPERAKTIV and the DEPRESJON/PSYKOSE participants are subsets of OBF-Psychiatric.}
+\end{table*}

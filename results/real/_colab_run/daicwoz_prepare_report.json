@@ -1,0 +1,62 @@
+{
+ "summary": {
+  "daicwoz_text": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 19,
+   "windows_per_subject_median": 44.0
+  },
+  "daicwoz_audio": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 32,
+   "windows_per_subject_median": 44.0
+  },
+  "daicwoz_visual": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 41,
+   "windows_per_subject_median": 44.0
+  },
+  "daicwoz_fused": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 92,
+   "windows_per_subject_median": 44.0
+  },
+  "daicwoz_interviewer": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 21,
+   "windows_per_subject_median": 44.0
+  },
+  "daicwoz_meta": {
+   "n_subjects": 178,
+   "n_cases": 53,
+   "n_windows": 8091,
+   "n_features": 4,
+   "windows_per_subject_median": 44.0
+  }
+ },
+ "missing_session_files": [
+  "440: 440: no transcript"
+ ],
+ "excluded": {
+  "318": "transcript/audio out of sync",
+  "321": "transcript/audio out of sync",
+  "341": "transcript/audio out of sync",
+  "362": "transcript/audio out of sync",
+  "373": "long interruption",
+  "409": "PHQ8_Score 10 but PHQ8_Binary 0 (label error)",
+  "444": "long interruption",
+  "451": "no Ellie transcription",
+  "458": "no Ellie transcription",
+  "480": "no Ellie transcription"
+ },
+ "no_label": []
+}

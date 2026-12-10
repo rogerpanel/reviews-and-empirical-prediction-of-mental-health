@@ -1,0 +1,23 @@
+\begin{table}[!t]
+\centering
+\caption{Participant-level AUROC of tuned models: nested participant-wise tuning, tuning on record-wise inner folds, and the best configuration of the grid scored on the outer folds (mean over three seeds). Selection optimism = best of grid $-$ nested.}\label{tab:selection}
+\footnotesize
+\begin{tabular}{llrrrrr}
+\toprule
+Dataset & Model & Nested (honest) & Leaky inner folds & Best of grid & Median of grid & Selection optimism \\
+\midrule
+Fused (text+audio+visual) & LR & 0.538 & 0.531 & 0.545 & 0.534 & +0.007 \\
+Fused (text+audio+visual) & RF & 0.493 & 0.485 & 0.502 & 0.496 & +0.009 \\
+Fused (text+audio+visual) & XGB & 0.511 & 0.520 & 0.540 & 0.519 & +0.028 \\
+DEPRESJON & LR & 0.901 & 0.898 & 0.901 & 0.889 & +0.000 \\
+DEPRESJON & RF & 0.870 & 0.865 & 0.888 & 0.877 & +0.018 \\
+DEPRESJON & XGB & 0.879 & 0.866 & 0.887 & 0.870 & +0.009 \\
+HYPERAKTIV & LR & 0.462 & 0.478 & 0.487 & 0.463 & +0.025 \\
+HYPERAKTIV & RF & 0.437 & 0.437 & 0.465 & 0.445 & +0.029 \\
+HYPERAKTIV & XGB & 0.460 & 0.446 & 0.485 & 0.451 & +0.025 \\
+PSYKOSE & LR & 0.973 & 0.974 & 0.976 & 0.969 & +0.003 \\
+PSYKOSE & RF & 0.947 & 0.951 & 0.954 & 0.950 & +0.007 \\
+PSYKOSE & XGB & 0.971 & 0.967 & 0.972 & 0.965 & +0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}

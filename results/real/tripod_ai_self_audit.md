@@ -1,9 +1,20 @@
 # TRIPOD+AI self-audit (auto-generated)
 
-Runs found: 3
-- `E1` git=b7311338 dirty=True config=c4d916bbcf7d8a68 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
-- `E2` git=b7311338 dirty=True config=4060ca000b6800ec seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
-- `E3` git=b7311338 dirty=True config=0faac025c6abeb8d seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+Runs found: 14
+- `E1` git=966cd8b1 dirty=True config=7ce9b8eeada6fc28 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E10` git=04cca49b dirty=True config=d4b95b3f96936844 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E11` git=04cca49b dirty=True config=f31f8d207e8cf3a8 seeds=[0, 1, 2] synthetic=False
+- `E12` git=04cca49b dirty=True config=cec72fd702c3c0d5 seeds=[0, 1, 2, 3, 4] synthetic=False
+- `E1_cnn` git=966cd8b1 dirty=True config=9a75fd82aaccbc07 seeds=[0, 1, 2, 3, 4] synthetic=False
+- `E1_daic` git=04cca49b dirty=True config=90f6223cfdbf23de seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E2` git=966cd8b1 dirty=True config=e6acd00132b20591 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E3` git=966cd8b1 dirty=True config=9acc61ad71a79231 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E4` git=966cd8b1 dirty=True config=561c730d8ad7114b seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E5` git=966cd8b1 dirty=True config=20143a94712db955 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E6` git=966cd8b1 dirty=True config=09de435d8ac1905a seeds=[0, 1, 2, 3, 4] synthetic=False
+- `E7` git=42f34ba1 dirty=True config=47340db577744af6 seeds=[0, 1, 2] synthetic=False
+- `E8` git=04cca49b dirty=True config=40d6649d410d81a2 seeds=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9] synthetic=False
+- `E9` git=04cca49b dirty=True config=1ade8ecf3b00c739 seeds=[0, 1, 2, 3, 4] synthetic=False
 
 | Item | Requirement | Status | Where satisfied |
 |---|---|---|---|

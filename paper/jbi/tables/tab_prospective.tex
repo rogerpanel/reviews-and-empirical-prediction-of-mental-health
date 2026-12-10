@@ -1,0 +1,35 @@
+\begin{table*}[!t]
+\centering
+\caption{Prospective test of the frozen identity-leakage law on DAIC-WOZ. Forecasts were computed from the re-identification rate $\pi$ and the honest (participant-wise) AUROC alone and registered before any record-wise model was fitted; observed inflation is the record-wise minus participant-wise window-level AUROC measured afterwards.}\label{tab:prospective}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+DAIC-WOZ view & Model & $\pi$ & Honest AUROC & Forecast inflation & Observed inflation & Error & Record-wise AUROC \\
+\midrule
+\multirow{3}{*}{Interviewer prompts only} & LR & 0.011 & 0.553 & +0.004 & +0.004 & -0.001 & 0.557 \\
+ & RF & 0.009 & 0.561 & +0.006 & +0.006 & +0.000 & 0.567 \\
+ & XGB & 0.009 & 0.562 & +0.006 & +0.007 & -0.001 & 0.569 \\
+\addlinespace[2pt]
+\multirow{3}{*}{Sentence embeddings} & LR & 0.085 & 0.555 & +0.028 & +0.047 & -0.019 & 0.601 \\
+ & RF & 0.042 & 0.559 & +0.029 & +0.042 & -0.013 & 0.601 \\
+ & XGB & 0.042 & 0.560 & +0.027 & +0.047 & -0.020 & 0.607 \\
+\addlinespace[2pt]
+\multirow{3}{*}{Lexical text} & LR & 0.076 & 0.538 & +0.026 & +0.045 & -0.019 & 0.584 \\
+ & RF & 0.066 & 0.557 & +0.046 & +0.053 & -0.008 & 0.610 \\
+ & XGB & 0.066 & 0.562 & +0.042 & +0.052 & -0.010 & 0.614 \\
+\addlinespace[2pt]
+\multirow{3}{*}{Audio} & LR & 0.858 & 0.475 & +0.283 & +0.194 & +0.089 & 0.669 \\
+ & RF & 0.830 & 0.517 & +0.428 & +0.431 & -0.003 & 0.948 \\
+ & XGB & 0.830 & 0.528 & +0.402 & +0.352 & +0.049 & 0.880 \\
+\addlinespace[2pt]
+\multirow{3}{*}{Visual} & LR & 0.915 & 0.510 & +0.278 & +0.175 & +0.104 & 0.685 \\
+ & RF & 0.933 & 0.509 & +0.459 & +0.472 & -0.014 & 0.981 \\
+ & XGB & 0.933 & 0.503 & +0.449 & +0.423 & +0.026 & 0.926 \\
+\addlinespace[2pt]
+\multirow{3}{*}{Fused (text+audio+visual)} & LR & 0.974 & 0.522 & +0.285 & +0.240 & +0.045 & 0.762 \\
+ & RF & 0.982 & 0.485 & +0.490 & +0.509 & -0.018 & 0.994 \\
+ & XGB & 0.982 & 0.513 & +0.450 & +0.450 & +0.001 & 0.963 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize LR: logistic regression; RF: random forest; XGB: XGBoost. Error = forecast $-$ observed. Views ordered by $\pi$.}
+\end{table*}

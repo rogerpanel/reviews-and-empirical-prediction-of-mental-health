@@ -1,0 +1,22 @@
+\begin{table}[!t]
+\centering
+\caption{Share of the variance in reported performance explained uniquely by each analytic choice (drop-one $\Delta R^2$, \%) across the multiverse of specifications.}\label{tab:multiverse}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Analytic choice & DEPRESJON & PSYKOSE & HYPERAKTIV & DAIC-WOZ fused \\
+\midrule
+Splitting unit & 10.6 & 2.6 & 58.1 & 71.6 \\
+Scoring level (window/participant) & 16.9 & 23.8 & 0.8 & 0.2 \\
+Model family & 11.1 & 16.7 & 0.5 & 8.2 \\
+Feature subset & 5.9 & 14.2 & 0.9 & -- \\
+Decision threshold & 5.7 & 5.2 & 0.0 & 3.3 \\
+Metric & 0.3 & 0.2 & 0.0 & 0.8 \\
+Resampling (none/SMOTE) & 0.2 & 0.1 & 0.0 & 0.5 \\
+Random seed & 0.3 & 0.1 & 3.8 & 0.2 \\
+\midrule
+All factors (model $R^2$) & 69.6 & 75.3 & 65.0 & 86.2 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize Feature subsets were varied for actigraphy only. Values are percentages of the total variance of the reported score across all specifications of a dataset.}
+\end{table}
