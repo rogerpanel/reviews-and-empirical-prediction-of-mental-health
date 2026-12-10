@@ -1,0 +1,23 @@
+\documentclass[11pt]{letter}
+\usepackage[utf8]{inputenc}\usepackage[margin=2.5cm]{geometry}
+\input{numbers}
+\signature{Aminat Abiola Ajibola (corresponding author)\\ University of Hafr Al-Batin, Saudi Arabia\\ aajibola@uhb.edu.sa\\[4pt] Roger Nick Anaedevha\\ National Research Nuclear University MEPhI, Russia}
+\begin{document}
+\begin{letter}{The Editors-in-Chief\\ Journal of Biomedical Informatics}
+\opening{Dear Editors,}
+
+We submit the manuscript ``How much does record-wise validation inflate performance? A label-free identity-leakage law for repeated-measures prediction of mental disorders, tested prospectively on clinical interviews'' for consideration as a Research Paper.
+
+It is well known that machine-learning models of mental disorders look better than they are when recordings of one participant fall on both sides of a train/test split. What authors, reviewers and editors do not have is a way to tell, for a given dataset and model, how large that optimism is without obtaining the data and labels and repeating the analysis. Our paper supplies one. We define a label-free probe, the rate at which a classifier re-identifies the participant who produced a held-out window, and derive a one-parameter law that converts it into the expected inflation in AUROC.
+
+The methodological contribution is tested prospectively. The law was fitted on simulations and four wrist-actigraphy cohorts, frozen, and used to forecast the inflation for six text, audio, visual and interviewer views of the DAIC-WOZ depression interviews. The parameters and the forecasts were hashed and committed to a public repository before any record-wise DAIC-WOZ model was fitted. Over the 18 forecasts, observed inflation ranged from \Nproobsmin{} to \Nproobsmax{} AUROC and the forecast error was \Nprormse{} (RMSE), against \Nbndrmse{} to \Nnullrmse{} for three comparators. The paper also reports that audio and visual DAIC-WOZ features re-identify the speaker in more than 80\% of windows while carrying no detectable depression signal under honest validation, that the splitting unit alone explains up to \Nvdsplitdfused\% of the variance in reported performance across a multiverse of analytic choices, and that interviewer prompts alone reach a test AUROC of \Nivtestmin--\Nivtestmax.
+
+We believe the work fits the journal's interest in new methodology for biomedical data science with empirical validation, and that the practical recommendation, to report the re-identification rate beside any repeated-measures result, is of direct use to the journal's authors and reviewers.
+
+All code, configurations, registration hashes and aggregate results are public, and one script regenerates every number, table and figure in the paper. Derived DAIC-WOZ data are not redistributed, in accordance with the corpus licence. The limitations of the prospective test (one corpus, 18 non-independent forecasts, registration by time-stamped commits in our own repository) are stated in the Discussion.
+
+The manuscript is original, has not been published and is not under consideration elsewhere. An earlier and substantially different manuscript, restricted to an appraisal of actigraphy studies without the law, the prospective test or the DAIC-WOZ analyses, was declined by \emph{Artificial Intelligence in Medicine}. Both authors have approved the submission and declare no competing interests. The work received no specific funding. We choose the subscription publication route.
+
+\closing{Yours sincerely,}
+\end{letter}
+\end{document}

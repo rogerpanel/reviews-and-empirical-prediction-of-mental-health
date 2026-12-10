@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}\usepackage{graphicx}\usepackage{adjustbox}\usepackage{array}\usepackage{placeins}\usepackage{ragged2e}
+\usepackage[hidelinks]{hyperref}
+\input{numbers}
+\makeatletter\newcommand{\rows}[1]{\@@input #1.tex }\makeatother
+\renewcommand{\thesection}{S\arabic{section}}\renewcommand{\thetable}{S\arabic{table}}\renewcommand{\thefigure}{S\arabic{figure}}
+\emergencystretch=2em
+\title{Supplementary material\\[4pt]\large How much does record-wise validation inflate performance? A label-free identity-leakage law for repeated-measures prediction of mental disorders, tested prospectively on clinical interviews}
+\author{A. A. Ajibola \and R. N. Anaedevha}\date{}
+\begin{document}\maketitle
+\noindent All tables in this supplement are generated from the result files in the public repository by \texttt{paper/jbi/build.py} or by the analysis package itself. In the automatically generated tables, ``subject-wise'' means participant-wise, experiment codes (E1--E12) are those of the repository, and intervals in square brackets are participant-level BCa 95\% bootstrap intervals.
+
+\FloatBarrier
+\section{Scoping audit of published studies}\label{sec:audit}
+To motivate the study we listed 28 studies that trained classifiers on DEPRESJON, PSYKOSE or HYPERAKTIV and recorded the splitting unit, the best reported result and whether calibration or external validation was reported (Table~\ref{tab:audit}). This is a scoping exercise and not a systematic review: there was a single extractor, no duplicate screening, and for 24 of the 28 studies the entries were taken from the abstract and bibliographic record, not from the full text. Nine studies described a day- or window-level split, eleven did not state the splitting unit (or it could not be determined from the abstract), and eight split by participant. None reported calibration and one claimed an independent test set. The entries marked ``abstract/metadata'' should be read as provisional.
+
+{\scriptsize
+\begin{longtable}{p{0.5cm}>{\RaggedRight}p{1.9cm}>{\RaggedRight}p{2.3cm}>{\RaggedRight}p{2.6cm}>{\RaggedRight}p{2.8cm}>{\RaggedRight}p{1.8cm}>{\RaggedRight}p{1.4cm}}
+\caption{Scoping audit: studies training classifiers on the public actigraphy cohorts. n.r.: not reported or not determinable from the source used.}\label{tab:audit}\\
+\toprule ID & Study & Cohort(s) & Best model & Splitting unit & Best result & Basis\\ \midrule \endfirsthead
+\toprule ID & Study & Cohort(s) & Best model & Splitting unit & Best result & Basis\\ \midrule \endhead
+\rows{tables/tab_s_audit}
+\bottomrule
+\end{longtable}}
+
+\FloatBarrier
+\section{Registration record and development fit}\label{sec:registration}
+Table~\ref{tab:reg} lists the registered files. The commit timestamps are those of the public repository; the hashes can be checked with \texttt{sha256sum} against the files in \texttt{results/real/E7/} and the copies in \texttt{registration/E7/}. The pipeline stage that fits record-wise DAIC-WOZ models exits without running unless it is invoked with an explicit flag stating that the registration has been made. Table~\ref{tab:dev} gives the actigraphy development rows; the \Ndevnsyn{} simulated rows are in \texttt{results/real/E7/e7\_development.csv}.
+
+\begin{table}[!htbp]\centering\caption{Registration record of the prospective test (10 December 2026, UTC).}\label{tab:reg}\footnotesize
+\begin{tabular}{p{3.4cm}p{1.2cm}p{1.6cm}p{8.6cm}}\toprule
+Stage & Time & Commit & File and SHA-256\\ \midrule
+Freeze of the law & 12:27 & \texttt{54be689} & \texttt{law\_frozen.json}\newline {\scriptsize\texttt{ac135fa70ccc0628ea9d491bacc31d18\newline 996d78c49b2e764fc52a6062fad1a329}}\\
+Forecasts & 13:23 & \texttt{04cca49} & \texttt{forecasts.csv}\newline {\scriptsize\texttt{fd3377703d93fc87257c2a3bf4ffc76b\newline 8d73f1d49001411eeff5c52f266dc6ad}}\\
+Verification started & 13:46 & -- & first record-wise DAIC-WOZ model fitted (run log)\\ \bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[!htbp]\centering\caption{Development rows from the actigraphy cohorts: label-free statistics, window-level AUROC under both designs, observed inflation and the in-sample fit of the law with the frozen per-model efficiency.}\label{tab:dev}\footnotesize
+\begin{tabular}{llrrrrrr}\toprule
+Cohort & Model & Median ICC & $\pi$ & Honest AUROC & Record-wise AUROC & Observed inflation & Fitted\\ \midrule
+\rows{tables/tab_s_dev}
+\bottomrule\end{tabular}\end{table}
+
+\FloatBarrier
+\section{Features}\label{sec:features}
+\input{../empirical/supplement_features}
+
+\paragraph{DAIC-WOZ views.} A window is one exchange (interviewer question and the participant's answer of at least three words; the scripted preamble is removed). \emph{Lexical text} (19 features): word, character and utterance counts, speech rate, mean word length, type--token ratio, proportions of first-person singular pronouns, negations, absolutist words, filled pauses and positive and negative affect words from small open lexicons, and answer latency. \emph{Audio} (32): mean and standard deviation, over the voiced frames of the answer, of fourteen COVAREP descriptors (F0, NAQ, QOQ, H1--H2, PSP, MDQ, peak slope, Rd, creak, MCEP 0--4), together with formant statistics. \emph{Visual} (41): mean and standard deviation of fourteen action-unit intensities, head-pose rotation and translation and gaze direction over the frames of the exchange, with selected action-unit maxima. \emph{Interviewer prompts only} (21): features of the question alone (length, indicators of follow-up and topic categories, position in the interview). \emph{Session metadata} (one row per participant): number of exchanges, total words and duration. The exact definitions are in \texttt{src/mlmh/data/daicwoz.py}. Excluded sessions: 318, 321, 341, 362 (audio--transcript desynchronisation); 373, 444 (long interruptions); 451, 458, 480 (no interviewer transcript); 409 (PHQ-8 score 10 with binary label 0); and one session without a transcript file.
+
+\FloatBarrier
+\section{Full results under both designs}\label{sec:full}
+\begin{table}[!htbp]\centering\caption{AUROC under participant-wise and record-wise five-fold cross-validation and their paired difference, at participant level and at window level, for every dataset or view and model (estimate and 95\% interval).}\label{tab:e1full}\scriptsize
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llcccccc}\toprule
+ & & \multicolumn{3}{c}{Participant level} & \multicolumn{3}{c}{Window level}\\ \cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Dataset / view & Model & Participant-wise & Record-wise & Inflation & Participant-wise & Record-wise & Inflation\\ \midrule
+\rows{tables/tab_s_e1full}
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+
+\input{../empirical/tables/e1_auroc_inflation_subject_e1_cnn}
+
+\begin{table}[!htbp]\centering\caption{DAIC-WOZ official partitions, all views and models, participant level.}\label{tab:e9full}\scriptsize
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{lllrcrrr}\toprule
+View & Model & Arm & Test $n$ (cases) & AUROC (95\% CI) & Brier & Cal. slope & Cal. intercept\\ \midrule
+\rows{tables/tab_s_e9full}
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+\clearpage
+
+\FloatBarrier
+\section{Shared controls and cross-cohort validation}\label{sec:shared}
+DEPRESJON and PSYKOSE were recorded by the same group and share one control group of 32 participants. A model trained on one cohort and tested on the other therefore meets its own training controls in the test set. Table~\ref{tab:e2} shows the consequence: from DEPRESJON to PSYKOSE the ``external'' AUROC equals the internal one, which is not evidence of transport. Towards HYPERAKTIV, whose participants are distinct, performance falls to chance.
+
+\input{../empirical/tables/e2_external_validation}
+
+\FloatBarrier
+\section{Multiverse and tuning}\label{sec:mv}
+\input{tables/tab_multiverse}
+\input{tables/tab_selection}
+
+\FloatBarrier
+\section{Additional analyses}\label{sec:additional}
+Table~\ref{tab:riley} gives the sample-size calculations. Tables~\ref{tab:e3}--\ref{tab:e6} give calibration, sex-stratified performance, the transdiagnostic OBF-Psychiatric analysis and the feature ablation.
+
+\begin{table}[!htbp]\centering\caption{Minimum development sample size by the criteria of Riley et al. $R^2_{CS}$: Cox--Snell $R^2$ implied by the honest AUROC and prevalence. Criterion 1: shrinkage $\geq 0.9$; criterion 2: optimism in apparent $R^2 \leq 0.05$; criterion 3: overall risk within $\pm 0.05$.}\label{tab:riley}\scriptsize
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrrrrr}\toprule
+Dataset & Model & $n$ & Prevalence & Predictors & Honest AUROC & $R^2_{CS}$ & Crit. 1 & Crit. 2 & Crit. 3 & Required $n$\\ \midrule
+\rows{tables/tab_s_riley}
+\bottomrule\end{tabular}\end{adjustbox}\end{table}
+
+\input{../empirical/tables/e3_calibration}
+\input{../empirical/tables/e4_fairness_sex}
+\input{../empirical/tables/e5_obf_transdiagnostic}
+\input{../empirical/tables/e6_ablation}
+\clearpage
+
+\FloatBarrier
+\section{TRIPOD+AI checklist}\label{sec:tripod}
+{\footnotesize
+\begin{longtable}{p{0.9cm}p{8.2cm}p{6.2cm}}
+\caption{TRIPOD+AI items (wording abridged) and where each is reported. The study evaluates validation designs and does not propose a model for clinical use; items on model deployment are marked accordingly.}\label{tab:tripod}\\
+\toprule Item & Requirement & Where reported\\ \midrule \endfirsthead
+\toprule Item & Requirement & Where reported\\ \midrule \endhead
+1 & Title identifies the study as developing or evaluating prediction models, the population and outcome & Title\\
+2 & Structured abstract & Abstract\\
+3a--c & Background, rationale, target population and known inequalities & Introduction; Related work\\
+4 & Objectives & Introduction, contributions\\
+5a--b & Data sources, dates and settings & Methods 3.3; dataset papers cited\\
+6a--c & Participants, eligibility, treatments & Methods 3.3; Table 1 (treatments not used)\\
+7 & Data preparation and quality checks & Methods 3.3; Supplement S3 (exclusions)\\
+8a--c & Outcome definition, assessment and blinding & Methods 3.3 (clinical diagnosis; PHQ-8 $\geq$ 10)\\
+9a--c & Predictors: definition, timing, assessment & Methods 3.3; Supplement S3\\
+10 & Sample size & Methods 3.5; Results 4.7; Table 5; Table~\ref{tab:riley}\\
+11 & Missing data & Methods 3.4 (median imputation within folds)\\
+12a--g & Analytical methods: model types, tuning, internal validation, performance measures, calibration, class imbalance & Methods 3.1--3.5\\
+13 & Class imbalance handling & Methods 3.4--3.5 (SMOTE within folds as a multiverse factor)\\
+14 & Fairness & Table~\ref{tab:e4} (sex-stratified performance)\\
+15 & Model output & Methods 3.4 (participant-level mean probability)\\
+16 & Differences between development and evaluation data & Methods 3.2--3.3; Supplement S5\\
+17 & Ethical approval & Ethics statement\\
+18a--f & Open science: funding, conflicts, protocol, registration, data and code sharing & Declarations; Methods 3.2; Supplement S2\\
+19 & Patient and public involvement & None\\
+20a--c & Participant flow and characteristics & Table 1; Supplement S3\\
+21 & Number of participants and outcome events in each analysis & Tables 1, 4, 5\\
+22 & Full model specification & Code repository (fixed hyperparameters in configuration files)\\
+23a--b & Performance with confidence intervals; subgroup results & Tables 2--5; Supplement S4, S7\\
+24 & Model updating & Not applicable\\
+25 & Interpretation, fairness in context & Discussion 5.1--5.3\\
+26 & Limitations & Discussion 5.4\\
+27a--c & Usability, deployment, future research & Discussion 5.3--5.4 (no model is proposed for deployment)\\
+\bottomrule
+\end{longtable}}
+
+\FloatBarrier
+\section{Licence statement for DAIC-WOZ}
+DAIC-WOZ was obtained from the USC Institute for Creative Technologies under its end-user licence agreement. In accordance with that agreement, the repository contains no transcripts, audio, video, feature files or participant-level predictions derived from the corpus, only aggregate performance statistics. The code rebuilds all derived data from the official release for any licensed user.
+\end{document}

@@ -2,9 +2,10 @@
 \centering
 \caption{Prospective test of the frozen identity-leakage law on DAIC-WOZ. Forecasts were computed from the re-identification rate $\pi$ and the honest (participant-wise) AUROC alone and registered before any record-wise model was fitted; observed inflation is the record-wise minus participant-wise window-level AUROC measured afterwards.}\label{tab:prospective}
 \footnotesize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llrrrrrr}
 \toprule
-DAIC-WOZ view & Model & $\pi$ & Honest AUROC & Forecast inflation & Observed inflation & Error & Record-wise AUROC \\
+DAIC-WOZ view & Model & $\pi$ & Honest & Forecast & Observed & Error & Record-wise \\
 \midrule
 \multirow{3}{*}{Interviewer prompts only} & LR & 0.011 & 0.553 & +0.004 & +0.004 & -0.001 & 0.557 \\
  & RF & 0.009 & 0.561 & +0.006 & +0.006 & +0.000 & 0.567 \\
@@ -31,5 +32,6 @@ DAIC-WOZ view & Model & $\pi$ & Honest AUROC & Forecast inflation & Observed inf
  & XGB & 0.982 & 0.513 & +0.450 & +0.450 & +0.001 & 0.963 \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\parbox{\linewidth}{\scriptsize LR: logistic regression; RF: random forest; XGB: XGBoost. Error = forecast $-$ observed. Views ordered by $\pi$.}
+\end{adjustbox}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize Honest and Record-wise: window-level AUROC under participant-wise and record-wise cross-validation. Forecast and Observed: inflation (record-wise minus honest). LR: logistic regression; RF: random forest; XGB: XGBoost. Error = forecast $-$ observed. Views ordered by $\pi$.}
 \end{table*}

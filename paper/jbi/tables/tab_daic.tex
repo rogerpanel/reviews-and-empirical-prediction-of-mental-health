@@ -2,9 +2,10 @@
 \centering
 \caption{DAIC-WOZ audit at participant level (AUROC; range over logistic regression, random forest and XGBoost). Official partitions after exclusions: development 32 participants (11 cases), test 45 (14). The last two rows are shortcut probes that contain no participant speech, audio or video.}\label{tab:daic}
 \footnotesize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccc}
 \toprule
-View & 5-fold participant-wise CV & Train$\rightarrow$dev & Train+dev$\rightarrow$test & Best test model (95\% CI) & Cal. slope \\
+View & 5-fold CV$^{a}$ & Train$\rightarrow$dev & Train+dev$\rightarrow$test & Best on test (95\% CI) & Slope \\
 \midrule
 Sentence embeddings & 0.74--0.78 & 0.68--0.73 & 0.73--0.76 & XGB: 0.76 (0.64 to 0.85) & 9.4 \\
 Lexical text & 0.61--0.68 & 0.54--0.69 & 0.70--0.74 & LR: 0.74 (0.60 to 0.84) & 10.7 \\
@@ -16,5 +17,6 @@ Interviewer prompts only & 0.65--0.68 & 0.69--0.74 & 0.62--0.63 & LR: 0.63 (0.49
 Session metadata only & -- & 0.50--0.63 & 0.42--0.64 & LR: 0.64 (0.50 to 0.78) & 1.1 \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\parbox{\linewidth}{\scriptsize Cal. slope: calibration slope of the best test model (1 is ideal; values far above 1 indicate participant-level probabilities compressed towards the prevalence).}
+\end{adjustbox}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize $^{a}$Participant-wise five-fold cross-validation on all participants. Slope: calibration slope of the best test model (1 is ideal; values far above 1 indicate participant-level probabilities compressed towards the prevalence).}
 \end{table*}

@@ -1,0 +1,5 @@
+A label-free re-identification probe forecasts record-wise validation optimism.
+Forecasts for DAIC-WOZ were registered before the leaky models were fitted.
+Prospective forecast error was 0.038 AUROC over an inflation range of 0.00 to 0.51.
+Audio and visual interview features identify the speaker, not depression.
+The splitting unit explains up to 72% of the variance in reported performance.

@@ -43,6 +43,11 @@ def num(name: str, value, fmt: str = "{:.3f}") -> None:
     NUM[name] = fmt.format(value) if not isinstance(value, str) else value
 
 
+def rg(x, d=2) -> str:
+    a, b = f"{min(x):.{d}f}", f"{max(x):.{d}f}"
+    return a if a == b else f"{a}--{b}"
+
+
 def f3(x) -> str:
     return f"{x:.3f}"
 
@@ -54,7 +59,7 @@ def ci(e, lo, hi, d=2) -> str:
 def write_table(name: str, body: list[str], colspec: str, header: str, caption: str, label: str, size: str = "\\footnotesize", notes: str = "", star: bool = False) -> None:
     env = "table*" if star else "table"
     tex = [f"\\begin{{{env}}}[!t]", "\\centering", f"\\caption{{{caption}}}\\label{{{label}}}", size,
-           f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", header + " \\\\", "\\midrule", *body, "\\bottomrule", "\\end{tabular}"]
+           "\\begin{adjustbox}{max width=\\linewidth}", f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", header + " \\\\", "\\midrule", *body, "\\bottomrule", "\\end{tabular}", "\\end{adjustbox}"]
     if notes:
         tex.append(f"\\par\\vspace{{2pt}}\\parbox{{\\linewidth}}{{\\scriptsize {notes}}}")
     tex.append(f"\\end{{{env}}}")
@@ -138,17 +143,17 @@ rows = []
 for c in ACTI:
     g = dev[dev.cohort == c]
     rows.append(f"{DATA[c]} & {acti[c]['n_subjects']} ({acti[c]['n_cases']}) & {acti[c]['n_windows']:,} & {acti[c]['windows_per_subject_median']:.0f} & 28 & "
-                f"{g.icc_median.iloc[0]:.2f} & {g.probe_pi.min():.2f}--{g.probe_pi.max():.2f} & {g.probe_chance.iloc[0]:.3f} \\\\")
+                f"{g.icc_median.iloc[0]:.2f} & {rg(g.probe_pi)} & {g.probe_chance.iloc[0]:.3f} \\\\")
 rows.append("\\midrule")
 for v in VIEWS:
     g = pro[pro.cohort == v]
     nfeat = prep["summary"].get(v, {}).get("n_features", 384)
     rows.append(f"DAIC-WOZ: {DATA[v].lower()} & {int(g.n_subjects.iloc[0])} ({prep['summary']['daicwoz_text']['n_cases']}) & {int(g.n_windows.iloc[0]):,} & "
-                f"{prep['summary']['daicwoz_text']['windows_per_subject_median']:.0f} & {nfeat} & {g.icc_median.iloc[0]:.2f} & {g.probe_pi.min():.2f}--{g.probe_pi.max():.2f} & {g.probe_chance.iloc[0]:.3f} \\\\")
+                f"{prep['summary']['daicwoz_text']['windows_per_subject_median']:.0f} & {nfeat} & {abs(g.icc_median.iloc[0]):.2f} & {rg(g.probe_pi)} & {g.probe_chance.iloc[0]:.3f} \\\\")
 write_table("tab_datasets", rows, "lrrrrrrr",
-            "Dataset / view & Participants (cases) & Windows & Windows per participant$^{a}$ & Features & Median ICC(1) & $\\pi$ & Chance",
+            "Dataset / view & $n$ (cases) & Windows & Per part.$^{a}$ & Features & ICC & $\\pi$ & Chance",
             "Datasets, repeated-measures structure and label-free identity statistics. Development cohorts (actigraphy; one window = one valid day) were used to fit the law; DAIC-WOZ views (one window = one interviewer question with the participant's answer) were used only for the prospective test.",
-            "tab:data", notes="$^{a}$Median. ICC(1): one-way random-effects intraclass correlation, median over features. $\\pi$: top-1 re-identification accuracy of the probe on held-out windows under record-wise folds (range over probe families); Chance: expected accuracy of guessing in proportion to participant frequency. HYPERAKTIV and the DEPRESJON/PSYKOSE participants are subsets of OBF-Psychiatric.", star=True)
+            "tab:data", notes="$n$: participants. $^{a}$Median windows per participant. ICC: one-way random-effects intraclass correlation ICC(1), median over features. $\\pi$: top-1 re-identification accuracy of the probe on held-out windows under record-wise folds (range over probe families); Chance: expected accuracy of guessing in proportion to participant frequency. HYPERAKTIV and the DEPRESJON/PSYKOSE participants are subsets of OBF-Psychiatric.", star=True)
 
 # ---------------------------------------------- Table 2: prospective forecast (headline)
 rows = []
@@ -160,9 +165,9 @@ for v in VIEWS:
     rows.append("\\addlinespace[2pt]")
 rows = rows[:-1]
 write_table("tab_prospective", rows, "llrrrrrr",
-            "DAIC-WOZ view & Model & $\\pi$ & Honest AUROC & Forecast inflation & Observed inflation & Error & Record-wise AUROC",
+            "DAIC-WOZ view & Model & $\\pi$ & Honest & Forecast & Observed & Error & Record-wise",
             "Prospective test of the frozen identity-leakage law on DAIC-WOZ. Forecasts were computed from the re-identification rate $\\pi$ and the honest (participant-wise) AUROC alone and registered before any record-wise model was fitted; observed inflation is the record-wise minus participant-wise window-level AUROC measured afterwards.",
-            "tab:prospective", notes="LR: logistic regression; RF: random forest; XGB: XGBoost. Error = forecast $-$ observed. Views ordered by $\\pi$.", star=True)
+            "tab:prospective", notes="Honest and Record-wise: window-level AUROC under participant-wise and record-wise cross-validation. Forecast and Observed: inflation (record-wise minus honest). LR: logistic regression; RF: random forest; XGB: XGBoost. Error = forecast $-$ observed. Views ordered by $\\pi$.", star=True)
 
 # ------------------------------------- Table 3: participant-level honest vs leaky
 rows = []
@@ -176,9 +181,9 @@ for c in ["depresjon", "psykose", "hyperaktiv"] + VIEWS:
     if c == "hyperaktiv":
         rows.append("\\midrule")
 write_table("tab_honest", rows, "llccccc",
-            "Dataset / view & Model$^{a}$ & Participant-wise AUROC & Record-wise AUROC & Paired inflation & Honest range$^{b}$ & Leaky range$^{b}$",
+            "Dataset / view & Model$^{a}$ & Participant-wise & Record-wise & Inflation & Honest$^{b}$ & Leaky$^{b}$",
             "Participant-level discrimination under participant-wise (honest) and record-wise (leaky) five-fold cross-validation on identical data. Estimates on seed-averaged out-of-fold predictions with participant-level BCa 95\\% bootstrap intervals.",
-            "tab:honest", notes="$^{a}$The model with the highest participant-wise AUROC. $^{b}$Range of point estimates over logistic regression, random forest and XGBoost. All 30 dataset-by-model rows, window-level results and the 1D-CNN are in Supplementary Tables S3--S5.", star=True)
+            "tab:honest", notes="$^{a}$The model with the highest participant-wise AUROC. $^{b}$Range of point estimates over logistic regression, random forest and XGBoost. All 30 dataset-by-model rows, window-level results and the 1D-CNN are in Supplementary Section S4.", star=True)
 for c in ["depresjon", "psykose", "hyperaktiv"] + VIEWS:
     key = c.replace("daicwoz_", "d").replace("_", "")
     hs = [e1row(c, m, "subject_wise")[0] for m in ("logreg", "rf", "xgboost")]; ls = [e1row(c, m, "record_wise")[0] for m in ("logreg", "rf", "xgboost")]
@@ -197,9 +202,9 @@ for v in ["daicwoz_embed", "daicwoz_text", "daicwoz_audio", "daicwoz_visual", "d
         rows.append("\\midrule")
 nd, nt = e9[e9.arm == "train->dev"].iloc[0], e9[e9.arm == "train+dev->test"].iloc[0]
 write_table("tab_daic", rows, "lccccc",
-            "View & 5-fold participant-wise CV & Train$\\rightarrow$dev & Train+dev$\\rightarrow$test & Best test model (95\\% CI) & Cal. slope",
+            "View & 5-fold CV$^{a}$ & Train$\\rightarrow$dev & Train+dev$\\rightarrow$test & Best on test (95\\% CI) & Slope",
             f"DAIC-WOZ audit at participant level (AUROC; range over logistic regression, random forest and XGBoost). Official partitions after exclusions: development {int(nd.n_subjects)} participants ({int(nd.n_cases)} cases), test {int(nt.n_subjects)} ({int(nt.n_cases)}). The last two rows are shortcut probes that contain no participant speech, audio or video.",
-            "tab:daic", notes="Cal. slope: calibration slope of the best test model (1 is ideal; values far above 1 indicate participant-level probabilities compressed towards the prevalence).", star=True)
+            "tab:daic", notes="$^{a}$Participant-wise five-fold cross-validation on all participants. Slope: calibration slope of the best test model (1 is ideal; values far above 1 indicate participant-level probabilities compressed towards the prevalence).", star=True)
 iv = e9[e9["view"] == "daicwoz_interviewer"]; tx = e9[e9["view"] == "daicwoz_text"]; em = e9[e9["view"] == "daicwoz_embed"]; me = e9[(e9["view"] == "daicwoz_meta") & (e9.model == "logreg")]
 num("ivdevmin", iv[iv.arm == "train->dev"].subject_auroc.min(), "{:.2f}"); num("ivdevmax", iv[iv.arm == "train->dev"].subject_auroc.max(), "{:.2f}")
 num("ivtestmin", iv[iv.arm != "train->dev"].subject_auroc.min(), "{:.2f}"); num("ivtestmax", iv[iv.arm != "train->dev"].subject_auroc.max(), "{:.2f}")
@@ -222,7 +227,7 @@ rows = []
 for name, run, coh, mod in pick:
     x = scr[(scr.run == run) & (scr.specificity == 0.9)].set_index("prevalence")
     d = dca[(dca.run == run)].set_index("prevalence")
-    rng = lambda p: "none" if not np.isfinite(d.loc[p, "useful_from"]) or d.loc[p, "max_nb_gain_vs_default"] <= 0 else f"{d.loc[p, 'useful_from']:.2f}--{d.loc[p, 'useful_to']:.2f}"
+    rng = lambda p: f"{1000 * max(d.loc[p, 'max_nb_gain_vs_default'], 0):.1f}"
     if coh:
         r = e12[(e12.cohort == coh) & (e12.model == mod)].iloc[0]
         need = f"{int(r.riley_n_required):,}" if r.riley_n_required < 5000 else "$>$5,000"
@@ -233,9 +238,9 @@ for name, run, coh, mod in pick:
     if name == "HYPERAKTIV":
         rows.append("\\midrule")
 write_table("tab_utility", rows, "llrrrrcrr",
-            "Dataset / view & Model & Sens. at 90\\% spec. & PPV at 5\\% & PPV at 10\\% & Positives per true case$^{a}$ & Net-benefit range at 5\\%$^{b}$ & $n$ available & $n$ required$^{c}$",
+            "Dataset / view & Model & Sens. & PPV 5\\% & PPV 10\\% & Pos./case$^{a}$ & NB gain$^{b}$ & $n$ & $n$ req.$^{c}$",
             "Clinical utility and sample size of the honest (participant-wise) models at participant level. Predicted probabilities were recalibrated to screening prevalences of 5\\% and 10\\% by a prior shift before decision analysis.",
-            "tab:utility", notes="$^{a}$Positive screens per true case at 5\\% prevalence and 90\\% specificity. $^{b}$Threshold probabilities at which the model's net benefit exceeds both `refer all' and `refer none'. $^{c}$Minimum development sample by the criteria of Riley et al. (shrinkage $\\geq$0.9, optimism in $R^2 \\leq$0.05, prevalence within $\\pm$0.05) at the observed honest AUROC and the number of candidate predictors; `--' not computed for this view.", star=True)
+            "tab:utility", notes="Sens.: sensitivity at 90\\% specificity. PPV: positive predictive value at that operating point. $n$: participants available. $^{a}$Positive screens per true case at 5\\% prevalence and 90\\% specificity. $^{b}$Largest gain in net benefit over the better of `refer all' and `refer none' across threshold probabilities, per 1,000 people screened at 5\\% prevalence. $^{c}$Minimum development sample by the criteria of Riley et al. (shrinkage $\\geq$0.9, optimism in $R^2 \\leq$0.05, prevalence within $\\pm$0.05) at the observed honest AUROC and the number of candidate predictors; `--' not computed for this view.", star=True)
 for coh in ("depresjon", "psykose", "obf_psychiatric"):
     r = e12[(e12.cohort == coh) & (e12.model == "logreg")].iloc[0]
     num(f"riley{coh.replace('_', '')}", int(r.riley_n_required), "{:,d}"); num(f"rileyepp{coh.replace('_', '')}", r.riley_epp_required, "{:.1f}")
@@ -304,7 +309,7 @@ ax[0].plot(lim, lim, color=C["grey"], lw=0.7, ls="--", zorder=0)
 ax[0].scatter(s.forecast, s.observed, s=9, color=C["sky"], alpha=0.75, lw=0, label=f"Synthetic grid (n = {len(s)})")
 ax[0].scatter(a.forecast, a.observed, s=20, color=C["orange"], edgecolor="k", lw=0.3, label=f"Actigraphy cohorts (n = {len(a)})")
 ax[0].set(xlim=lim, ylim=lim, xlabel="Fitted inflation", ylabel="Observed AUROC inflation", title="a  Development (law fitted, then frozen)")
-ax[0].legend(loc="upper left", fontsize=6.5, handletextpad=0.2)
+ax[0].legend(loc="upper left", fontsize=6, handletextpad=0.1, borderaxespad=0.0)
 ax[0].text(0.97, 0.05, f"RMSE {NUM['devrmse']}\nr = {NUM['devr']}", transform=ax[0].transAxes, ha="right", fontsize=6.5)
 ax[1].plot(lim, lim, color=C["grey"], lw=0.7, ls="--", zorder=0)
 vc = {"daicwoz_interviewer": C["grey"], "daicwoz_embed": C["purple"], "daicwoz_text": C["blue"], "daicwoz_audio": C["green"], "daicwoz_visual": C["orange"], "daicwoz_fused": C["red"]}
@@ -318,7 +323,7 @@ h2 = [plt.Line2D([], [], marker=mk[m], ls="", color="w", markeredgecolor="k", ms
 ax[1].legend(handles=h1 + h2, loc="upper left", fontsize=5.6, handletextpad=0.1, labelspacing=0.25, borderaxespad=0.1)
 ax[1].set(xlim=lim, ylim=lim, xlabel="Registered forecast", title="b  Prospective test on DAIC-WOZ")
 ax[1].text(0.97, 0.05, f"RMSE {NUM['prormse']}\nr = {NUM['pror']}, slope {NUM['proslope']}", transform=ax[1].transAxes, ha="right", fontsize=6.5)
-names = ["Identity law\n(frozen $\\lambda$)", "Bound\n($\\lambda$ = 1)", "ICC-only\nregression", "Constant\n(mean dev.)"]
+names = ["Identity\nlaw", "Bound\n($\\lambda$=1)", "ICC\nonly", "Const-\nant"]
 vals = [im["rmse"], bd["rmse"], il["rmse"], float(NUM["nullrmse"])]
 ax[2].bar(range(4), vals, color=[C["red"], C["grey"], C["grey"], C["grey"]], width=0.65)
 for i, v in enumerate(vals):
@@ -346,11 +351,11 @@ ax.axvline(0.5, color="k", lw=0.5, ls=":")
 ax.set_yticks(yt); ax.set_yticklabels(yl, fontsize=5.5); ax.invert_yaxis()
 ax.set(xlim=(0.3, 1.02), xlabel="Participant-level AUROC (95% CI)")
 ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=C["blue"], ms=4, label="Participant-wise (honest)"), plt.Line2D([], [], marker="s", ls="", color=C["red"], ms=4, label="Record-wise (leaky)")],
-          loc="lower left", fontsize=6.5)
-fig.subplots_adjust(left=0.06, right=0.62, top=0.98, bottom=0.13); fig.savefig(FIG / "fig3_honest_vs_leaky.pdf"); plt.close(fig)
+          loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=2, fontsize=6.5)
+fig.subplots_adjust(left=0.06, right=0.62, top=0.98, bottom=0.2); fig.savefig(FIG / "fig3_honest_vs_leaky.pdf"); plt.close(fig)
 
 # ------------------------------------------------------------------------ Figure 4
-fig = plt.figure(figsize=(7.2, 3.1)); gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1, 1])
+fig = plt.figure(figsize=(7.2, 3.0)); gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1, 1])
 axv = fig.add_subplot(gs[0]); coh = ["depresjon", "psykose", "hyperaktiv", "daicwoz_fused"]
 fcol = {"split": C["red"], "level": C["blue"], "model": C["green"], "features": C["orange"], "threshold": C["purple"], "metric": C["sky"], "resample": C["grey"], "seed": "#BBBBBB"}
 flab = {"split": "Splitting unit", "level": "Scoring level", "model": "Model", "features": "Feature subset", "threshold": "Threshold", "metric": "Metric", "resample": "Resampling", "seed": "Seed"}
@@ -361,15 +366,15 @@ for i, c in enumerate(coh):
         v = 100 * g.delta_r2.iloc[0] if len(g) else 0
         axv.barh(i, v, left=left, color=fcol[f], height=0.62, label=flab[f] if i == 0 else None); left += v
 axv.set_yticks(range(4)); axv.set_yticklabels(["DEPRESJON", "PSYKOSE", "HYPERAKTIV", "DAIC-WOZ\nfused"], fontsize=6.5); axv.invert_yaxis()
-axv.set(xlabel="Variance in reported score uniquely explained (%)", title="a  What drives the reported number")
-axv.legend(fontsize=5.6, ncol=2, loc="lower right", handlelength=1, columnspacing=0.8, labelspacing=0.25)
+axv.set(xlabel="Variance uniquely explained (%)", title="a  What drives the reported score")
+axv.legend(fontsize=5.6, ncol=4, loc="upper center", bbox_to_anchor=(0.45, -0.2), handlelength=1, columnspacing=0.7, labelspacing=0.25)
 for j, (c, t) in enumerate((("hyperaktiv", "b  HYPERAKTIV"), ("daicwoz_fused", "c  DAIC-WOZ fused"))):
     axs = fig.add_subplot(gs[j + 1])
     q = mv[(mv.cohort == c) & (mv.metric == "auroc")].sort_values("value").reset_index(drop=True)
     col = np.where(q.split == "record_wise", C["red"], C["blue"])
     axs.scatter(range(len(q)), q.value, c=col, s=3, lw=0)
     axs.axhline(0.5, color="k", lw=0.5, ls=":")
-    axs.set(xlabel="Specification (sorted by AUROC)", ylabel="AUROC" if j == 0 else "", title=t, ylim=(0.3, 1.02))
+    axs.set(xlabel="Specification (sorted)", ylabel="AUROC" if j == 0 else "", title=t, ylim=(0.3, 1.02))
     if j == 0:
         axs.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=C["blue"], ms=3, label="Participant-wise"), plt.Line2D([], [], marker="o", ls="", color=C["red"], ms=3, label="Record-wise")], fontsize=6.2, loc="upper left")
 fig.tight_layout(w_pad=0.9); fig.savefig(FIG / "fig4_multiverse.pdf"); plt.close(fig)
@@ -386,7 +391,7 @@ k = reuse.k_candidates
 ax[1].fill_between(k, reuse.dev_minus_test_q05, reuse.dev_minus_test_q95, color=C["sky"], alpha=0.35, lw=0, label="5th to 95th percentile")
 ax[1].plot(k, reuse.dev_minus_test_mean, color=C["blue"], marker="o", ms=3, lw=1, label="Mean")
 ax[1].axhline(0, color="k", lw=0.5, ls=":")
-ax[1].set(xlabel="Pipelines compared on the development set", ylabel="Dev. AUROC of the winner $-$ its test AUROC", title="b  Cost of reusing the DAIC-WOZ development set")
+ax[1].set(xlabel="Pipelines compared on the development set", ylabel="Winner's dev. AUROC $-$ test AUROC", title="b  Reuse of the DAIC-WOZ development set")
 ax[1].legend(fontsize=6, loc="lower right")
 fig.tight_layout(w_pad=1.2); fig.savefig(FIG / "fig5_curves.pdf"); plt.close(fig)
 
@@ -394,3 +399,15 @@ fig.tight_layout(w_pad=1.2); fig.savefig(FIG / "fig5_curves.pdf"); plt.close(fig
 (OUT / "numbers.tex").write_text("% generated by build.py -- do not edit\n" + "\n".join(f"\\newcommand{{\\N{k}}}{{{v}}}" for k, v in sorted(NUM.items())) + "\n")
 (OUT / "numbers.json").write_text(json.dumps(NUM, indent=1, sort_keys=True))
 print(f"wrote {len(NUM)} numbers, {len(list(TAB.glob('*.tex')))} tables, {len(list(FIG.glob('*.pdf')))} figures")
+
+# ------------------------------------------------- supplementary: scoping audit table
+def _esc(x) -> str:
+    x = "n.r." if pd.isna(x) else str(x)
+    for a, b in (("\\", ""), ("&", "\\&"), ("%", "\\%"), ("_", "\\_"), ("#", "\\#"), ("+", " + "), ("/", "/\\allowbreak ")):
+        x = x.replace(a, b)
+    return x
+
+
+audit = pd.read_csv(ROOT / "paper" / "integrated" / "part1_studies.csv")
+rows = [f"{_esc(r.id)} & {_esc(r.first_author)} {int(r.year)} & {_esc(r.cohorts)} & {_esc(r.best_model)} & {_esc(r.split_unit)} & {_esc(r.best_metric_name)} {_esc(r.best_metric)} & {_esc(r.extraction_basis)} \\\\" for r in audit.itertuples()]
+(TAB / "tab_s_audit.tex").write_text("\n".join(rows) + "\n")

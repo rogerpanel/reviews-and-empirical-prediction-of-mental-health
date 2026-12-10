@@ -2,9 +2,10 @@
 \centering
 \caption{Participant-level discrimination under participant-wise (honest) and record-wise (leaky) five-fold cross-validation on identical data. Estimates on seed-averaged out-of-fold predictions with participant-level BCa 95\% bootstrap intervals.}\label{tab:honest}
 \footnotesize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llccccc}
 \toprule
-Dataset / view & Model$^{a}$ & Participant-wise AUROC & Record-wise AUROC & Paired inflation & Honest range$^{b}$ & Leaky range$^{b}$ \\
+Dataset / view & Model$^{a}$ & Participant-wise & Record-wise & Inflation & Honest$^{b}$ & Leaky$^{b}$ \\
 \midrule
 DEPRESJON & LR & 0.90 (0.82 to 0.97) & 0.96 (0.93 to 0.99) & 0.07 (0.01 to 0.11) & 0.87--0.90 & 0.96--0.99 \\
 PSYKOSE & LR & 0.97 (0.94 to 1.00) & 0.99 (0.98 to 1.00) & 0.02 (0.00 to 0.04) & 0.96--0.97 & 0.99--1.00 \\
@@ -18,5 +19,6 @@ DAIC-WOZ: visual & RF & 0.52 (0.45 to 0.59) & 1.00 (1.00 to 1.00) & 0.48 (0.41 t
 DAIC-WOZ: fused (text+audio+visual) & LR & 0.55 (0.48 to 0.62) & 0.84 (0.79 to 0.88) & 0.29 (0.24 to 0.33) & 0.49--0.55 & 0.84--1.00 \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\parbox{\linewidth}{\scriptsize $^{a}$The model with the highest participant-wise AUROC. $^{b}$Range of point estimates over logistic regression, random forest and XGBoost. All 30 dataset-by-model rows, window-level results and the 1D-CNN are in Supplementary Tables S3--S5.}
+\end{adjustbox}
+\par\vspace{2pt}\parbox{\linewidth}{\scriptsize $^{a}$The model with the highest participant-wise AUROC. $^{b}$Range of point estimates over logistic regression, random forest and XGBoost. All 30 dataset-by-model rows, window-level results and the 1D-CNN are in Supplementary Section S4.}
 \end{table*}

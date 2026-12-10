@@ -1,0 +1,273 @@
+\documentclass[preprint,12pt]{elsarticle}
+% All numbers, tables and figures are generated from results/real/ by paper/jbi/build.py.
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}\usepackage{booktabs}\usepackage{multirow}\usepackage{graphicx}
+\usepackage{adjustbox}\usepackage{lineno}\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xr}\externaldocument[S-]{supplement}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=2em
+\biboptions{numbers,sort&compress}
+\input{numbers}
+\newcommand{\fitwide}[1]{\begin{adjustbox}{max width=\linewidth}#1\end{adjustbox}}
+\journal{Journal of Biomedical Informatics}
+
+\begin{document}
+\begin{frontmatter}
+
+\title{How much does record-wise validation inflate performance? A label-free identity-leakage law for repeated-measures prediction of mental disorders, tested prospectively on clinical interviews}
+
+\author[uhb]{Aminat Abiola Ajibola\corref{cor}}
+\ead{aajibola@uhb.edu.sa}
+\author[mephi]{Roger Nick Anaedevha}
+\cortext[cor]{Corresponding author.}
+\affiliation[uhb]{organization={University of Hafr Al-Batin}, city={Hafr Al-Batin}, country={Saudi Arabia}}
+\affiliation[mephi]{organization={National Research Nuclear University MEPhI}, city={Moscow}, country={Russia}}
+
+\begin{abstract}
+\textbf{Objective:} Machine-learning models of mental disorders are usually trained on many windows per participant. When windows of one participant fall on both sides of a train/test split (record-wise validation), performance is inflated, but the size of the inflation for a given dataset and model cannot currently be known without re-running the analysis. We aimed to forecast it from quantities that need no diagnostic labels.
+
+\textbf{Methods:} We propose a re-identification probe, the rate $\pi$ at which a classifier names the participant who produced a held-out window, and an identity-mixture law, inflation $=(1-\mathrm{AUROC}_{\mathrm{honest}})\,\lambda\pi(2-\lambda\pi)$, with one efficiency parameter $\lambda$ per model family. The law was fitted on \Ndevnsyn{} simulated settings and four wrist-actigraphy cohorts (DEPRESJON, PSYKOSE, HYPERAKTIV, OBF-Psychiatric), frozen, and used to forecast inflation for six views of the DAIC-WOZ depression interviews (\Ndaicn{} participants, \Ndaicwin{} question--answer windows). Parameters and forecasts were hashed and committed to a public repository before any record-wise DAIC-WOZ model was fitted. We also report a specification multiverse, shortcut probes, nested tuning, decision curves and sample-size requirements.
+
+\textbf{Results:} Across the 18 view-by-model forecasts, observed inflation ranged from \Nproobsmin{} to \Nproobsmax{} AUROC and was forecast with a root-mean-square error of \Nprormse{} (correlation \Npror; calibration slope \Nproslope), against \Nbndrmse{} for the parameter-free bound, \Niccrmse{} for an intraclass-correlation regression and \Nnullrmse{} for the mean development inflation. Audio, visual and fused features re-identified participants in \Nhipimin--\Nhipimax{} of windows; their participant-level AUROC was \Nhondfusedmin--\Nhondaudiomax{} under participant-wise and up to 1.00 under record-wise validation. The splitting unit alone explained \Nvdsplitdfused\% of the variance in reported performance for fused DAIC-WOZ features. Interviewer prompts alone reached a test AUROC of \Nivtestmin--\Nivtestmax.
+
+\textbf{Conclusion:} Validation optimism from participant overlap is predictable from participant re-identifiability. Reporting $\pi$ beside any repeated-measures result lets readers bound the optimism of a published estimate without access to labels.
+\end{abstract}
+
+\begin{highlights}
+\item A label-free re-identification probe forecasts record-wise validation optimism.
+\item Forecasts for DAIC-WOZ were registered before the leaky models were fitted.
+\item Prospective forecast error was \Nprormse{} AUROC over an inflation range of 0.00 to 0.51.
+\item Audio and visual interview features identify the speaker, not depression.
+\item The splitting unit explains up to \Nvdsplitdfused\% of the variance in reported performance.
+\end{highlights}
+
+\begin{keyword}
+Data leakage \sep Cross-validation \sep Repeated measures \sep Depression detection \sep Actigraphy \sep Prediction model validation
+\end{keyword}
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+
+Prediction models for depression, schizophrenia and attention-deficit/hyperactivity disorder are increasingly trained on passively recorded signals: wrist actigraphy, speech, facial behaviour and interview transcripts. These datasets share a structure. A few dozen to a few hundred participants each contribute many observations (days of activity, utterances, video segments), and the diagnostic label belongs to the participant, not to the observation. A model can therefore score well in two different ways. It can learn features of the disorder, or it can learn to recognise participants it has already seen and return their label.
+
+The second route opens whenever observations of one participant are placed on both sides of a train/test split. Saeb et al.\ showed that such record-wise cross-validation produced a large underestimate of the prediction error in a human-activity dataset and that many published studies used it \cite{saeb2017}; the subsequent exchange established that the correct splitting unit depends on the intended use, and that diagnosis of unseen people requires splitting by participant \cite{little2017}. The same failure has been documented in digital pathology \cite{bussola2021}, brain imaging \cite{yagis2021}, connectome-based prediction \cite{rosenblatt2024}, voice-based diagnosis \cite{tougui2021} and across seventeen scientific fields \cite{kapoor2023}. Reporting guidelines and risk-of-bias tools now ask how data were partitioned \cite{collins2024,moons2025}.
+
+What is still missing is a number. A reader who meets a record-wise AUROC of 0.95 cannot tell whether the honest value is 0.93 or 0.55. The published contrasts range from negligible to total, and the only way to find out for a particular dataset is to obtain the data and the labels and repeat the analysis. That is rarely possible for an editor or a reviewer, and impossible for corpora released under restrictive licences. In a scoping audit of 28 studies that trained classifiers on the public DEPRESJON, PSYKOSE and HYPERAKTIV actigraphy cohorts (Supplementary Section~\ref{S-sec:audit}; abstract-level extraction for 24 of them), 9 described a day- or window-level split, 11 did not state the splitting unit and 8 split by participant. For 20 of 28 reported results, then, the reader cannot rule out participant overlap and has no means to size its effect.
+
+This paper asks whether the inflation can be forecast from the data alone, before the leaky analysis is run and without the diagnostic labels. Our premise is that the leaked information is identity: record-wise validation rewards a model to the extent that held-out windows can be matched to their owners in the training set. If that is so, the rate at which a classifier re-identifies participants should determine the optimism. Chaibub Neto et al.\ used a permutation test to detect such identity confounding in a fitted model \cite{chaibubneto2019}; we turn the same idea into a quantitative forecast.
+
+We make three contributions.
+\begin{enumerate}
+\item \textbf{A label-free probe and a forecasting law.} We define the re-identification rate $\pi$ of a repeated-measures dataset under a given model family, and derive an identity-mixture law that maps $\pi$ and the honest AUROC to the expected record-wise inflation, with one fitted efficiency parameter per model family (Section~\ref{sec:law}).
+\item \textbf{A prospective, cross-modal test.} The law was fitted on simulations and on four actigraphy cohorts, frozen, and used to forecast the inflation for text, audio, visual, fused and interviewer-only views of the DAIC-WOZ clinical interviews \cite{gratch2014}. Parameters and forecasts were committed to a public repository with cryptographic hashes before any record-wise model was fitted to DAIC-WOZ (Section~\ref{sec:protocol}).
+\item \textbf{An account of what else moves the reported number.} Using the same pipeline we quantify the share of variance in reported performance due to each analytic choice, the optimism from tuning and from reuse of the DAIC-WOZ development set, two shortcut probes, and the clinical utility and sample size of the honest models (Sections~\ref{sec:multiverse}--\ref{sec:utility}).
+\end{enumerate}
+
+\section{Related work}
+
+\textbf{Leakage through the splitting unit.} The effect of clustered data on cross-validation is well understood qualitatively: the held-out fold must be independent of the training data with respect to the structure over which generalisation is claimed \cite{roberts2017,little2017}. Empirical demonstrations compare the two designs on one dataset and report the gap \cite{saeb2017,tougui2021,yagis2021,bussola2021,rosenblatt2024}. Kapoor and Narayanan catalogued leakage types and proposed model info sheets to prevent them \cite{kapoor2023}. None of these studies predicts the size of the gap for an unseen dataset.
+
+\textbf{Identity confounding.} Chaibub Neto et al.\ showed that a classifier trained on repeated measures can exploit ``digital fingerprints'' and proposed a permutation method that shuffles labels at the participant level to test whether a record-wise result exceeds what identity alone would give \cite{chaibubneto2019}. Their method needs the labels and a fitted outcome model, and returns a test, not an estimate of honest performance. The clustering of repeated measures is classically summarised by the intraclass correlation \cite{shrout1979}; we include an ICC-only forecast as a comparator and show that it is not sufficient.
+
+\textbf{DAIC-WOZ.} The Distress Analysis Interview Corpus contains semi-structured interviews conducted by a virtual interviewer controlled by a human operator, labelled with the PHQ-8 \cite{gratch2014,devault2014,kroenke2009}, and was the basis of the AVEC 2016 depression challenge \cite{valstar2016}. Burdisso et al.\ reported that models using only the interviewer's prompts match or exceed models using the participant's answers, because the interviewer asks follow-up questions selectively \cite{burdisso2024}. We reproduce this shortcut with a different feature set and add a metadata-only probe.
+
+\textbf{Other sources of optimism.} Small test sets give wide error bars \cite{varoquaux2018}; selecting hyperparameters on the folds used for evaluation biases the estimate \cite{cawley2010}; repeated use of a fixed validation set overfits it \cite{dwork2015}; and models that validate internally may fail to transport \cite{chekroud2024}. The many defensible analytic paths through one dataset can be mapped by multiverse and specification-curve analysis \cite{steegen2016,simonsohn2020}. We apply these tools to put the splitting unit in proportion to the other choices.
+
+\section{Methods}
+
+\subsection{Identity-mixture law and re-identification probe}\label{sec:law}
+
+Consider a binary outcome fixed within participant and a classifier evaluated on windows. Let $\mathrm{AUROC}_h$ be its window-level AUROC under participant-wise cross-validation. Under record-wise cross-validation, suppose a held-out window is \emph{identified} with probability $\pi$, independently of the label: the model recognises its owner among the training windows and returns the owner's label with certainty. A window that is not identified receives the honest score. A case--control pair is then ranked correctly whenever either member is identified (an identified case is scored at the top and an identified control at the bottom), and with probability $\mathrm{AUROC}_h$ otherwise, so
+\begin{equation}
+\begin{aligned}
+\mathrm{AUROC}_{\mathrm{rw}} &= 1-(1-\pi)^2\,(1-\mathrm{AUROC}_h),\\
+\Delta \equiv \mathrm{AUROC}_{\mathrm{rw}}-\mathrm{AUROC}_h &=(1-\mathrm{AUROC}_h)\,\pi\,(2-\pi).
+\end{aligned}\label{eq:bound}
+\end{equation}
+Equation~\eqref{eq:bound} is an upper bound, because an outcome model is trained to predict the diagnosis and uses identity only in so far as that helps. We therefore let the outcome model exploit a fraction $\lambda$ of the identifiable windows,
+\begin{equation}
+\widehat{\Delta} = (1-\mathrm{AUROC}_h)\,\lambda\pi\,(2-\lambda\pi), \label{eq:law}
+\end{equation}
+and estimate $\lambda$ once per model family by least squares on development data. The law has three properties that can be falsified: inflation vanishes when participants cannot be re-identified; it scales with the headroom $1-\mathrm{AUROC}_h$, so that a weak honest model gains more than a strong one; and it saturates as $\lambda\pi\rightarrow 1$.
+
+The \emph{re-identification probe} estimates $\pi$. Using the same record-wise folds as the outcome analysis, we train a classifier of the same family to predict the participant identifier from the window features, and score the top-1 accuracy on held-out windows. The probe never uses the diagnostic label as a target. We report $\pi$ beside its chance level, $\sum_i f_i^2$, where $f_i$ is the share of windows contributed by participant $i$. The probe for logistic regression is a multinomial logistic regression; for random forest and XGBoost it is a 300-tree random forest, because multi-class boosting over hundreds of participants is slow and a forest has comparable capacity to memorise. As a descriptive statistic we also compute the one-way random-effects ICC(1) of each feature, with the correction for unbalanced designs \cite{shrout1979}.
+
+\subsection{Prospective protocol}\label{sec:protocol}
+
+The test of the law followed three stages separated by public, time-stamped commits (Fig.~\ref{fig:protocol}).
+
+\emph{Fit.} For every development setting and model we ran participant-wise and record-wise five-fold cross-validation and the probe, and fitted $\lambda$. Development data comprised a simulated grid and four actigraphy cohorts (Section~\ref{sec:data}). The simulation drew 50 participants with a participant random effect and a diagnostic effect on Gaussian features, crossing ICC (0.2, 0.5, 0.8), windows per participant (4, 12, 24) and signal strength (0, 0.6, 1.2) with three models, giving \Ndevnsyn{} rows; the actigraphy cohorts gave \Ndevnact{}. The fitted parameters were written to a file whose SHA-256 hash was committed.
+
+\emph{Forecast.} For each DAIC-WOZ view and model we computed the probe and the participant-wise AUROC only, applied Eq.~\eqref{eq:law} with the frozen $\lambda$, and committed the forecasts and their hash. Three comparators were fixed at the same time: the parameter-free bound of Eq.~\eqref{eq:bound}; a linear regression of inflation on the median feature ICC fitted on the development rows; and a constant equal to the mean inflation of the actigraphy cohorts.
+
+\emph{Verify.} Only then were the record-wise models fitted to DAIC-WOZ. The pipeline refuses to run this stage unless it is told that the registration has been made. The primary endpoint was the root-mean-square error (RMSE) between forecast and observed inflation in window-level AUROC over the 18 view-by-model rows; secondary endpoints were the mean absolute error, Pearson and Spearman correlation and the slope of observed on forecast inflation.
+
+The freeze was committed at 12:27 UTC and the forecasts at 13:23 UTC on 10 December 2026; the verification stage started at 13:46 UTC. Hashes of the files in the results archive match the committed values (Supplementary Section~\ref{S-sec:registration}).
+
+\begin{figure}[t]
+\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[node distance=4mm, box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, text width=3.1cm, minimum height=1.8cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (fit) {\textbf{1. Fit}\\ Simulations + 4 actigraphy cohorts\\ both splits, probe $\pi$\\ $\rightarrow$ $\lambda$ per model};
+\node[box, right=of fit] (frz) {\textbf{Commit A}\\ hash of frozen law};
+\node[box, right=of frz] (fc) {\textbf{2. Forecast}\\ DAIC-WOZ: probe $\pi$ and participant-wise AUROC only\\ $\rightarrow$ $\widehat{\Delta}$ for 18 rows};
+\node[box, below=7mm of fc] (reg) {\textbf{Commit B}\\ hash of forecasts};
+\node[box, left=of reg] (ver) {\textbf{3. Verify}\\ DAIC-WOZ record-wise models fitted for the first time};
+\node[box, left=of ver] (cmp) {\textbf{Compare}\\ forecast vs observed $\Delta$\\ RMSE, slope, comparators};
+\draw[arr] (fit) -- (frz); \draw[arr] (frz) -- (fc); \draw[arr] (fc) -- (reg); \draw[arr] (reg) -- (ver); \draw[arr] (ver) -- (cmp);
+\end{tikzpicture}\end{adjustbox}
+\caption{Prospective protocol. The law is fitted without DAIC-WOZ, and the forecasts are made without any record-wise DAIC-WOZ model; both are fixed by hashed commits to a public repository before verification.}\label{fig:protocol}
+\end{figure}
+
+\subsection{Data}\label{sec:data}
+
+\textbf{Actigraphy (development).} DEPRESJON contains wrist activity counts at one-minute resolution from 23 patients with unipolar or bipolar depression and 32 controls \cite{garciaceja2018}; PSYKOSE contains 22 patients with schizophrenia and the same 32 controls \cite{jakobsen2020}; HYPERAKTIV contains adults assessed for ADHD, of whom 85 had usable recordings (45 with ADHD) \cite{hicks2021}; OBF-Psychiatric pools these groups with additional clinical controls \cite{garciaceja2025}, and we used it for the task of any diagnosis against healthy control (162 participants, 130 cases). A window was one calendar day with sufficient wear time. Twenty-eight features per day described the activity distribution, day and night levels, circadian rhythm, and temporal and spectral structure (Supplementary Table~\ref{S-tab:features}).
+
+\textbf{DAIC-WOZ (prospective).} Access was granted by the USC Institute for Creative Technologies under its end-user licence. Of 189 sessions, we excluded \Ndaicexcl{} with documented defects (audio--transcript desynchronisation, long interruptions, missing interviewer transcript, or an inconsistent label) and one without a transcript, leaving \Ndaicn{} participants, of whom \Ndaiccases{} had PHQ-8 $\geq 10$ \cite{kroenke2009}. A window was one exchange: an interviewer question together with the participant's answer of at least three words (\Ndaicwin{} windows; median \Ndaicwinmed{} per participant). Six views of each window were built (Table~\ref{tab:data}): \emph{lexical text} (19 length, rate, pronoun and affect-lexicon features of the answer); \emph{sentence embeddings} of the answer from a frozen pre-trained encoder (all-MiniLM-L6-v2, 384 dimensions) \cite{reimers2019}; \emph{audio} (32 statistics of the released COVAREP and formant tracks over voiced frames of the answer); \emph{visual} (41 statistics of the released facial action units, gaze and head pose); \emph{fused} (text, audio and visual concatenated); and \emph{interviewer prompts only} (21 features of the question, with nothing from the participant). A seventh, \emph{session metadata only} (interview length, number of exchanges and similar), has one row per participant and was used only as a shortcut probe. No derived DAIC-WOZ data are redistributed.
+
+\subsection{Models and honest evaluation}
+
+Logistic regression (L2), random forest \cite{pedregosa2011} and XGBoost \cite{chen2016} were trained with hyperparameters fixed in advance; a one-dimensional convolutional network on raw minute-level activity was added for the actigraphy cohorts. Median imputation, standardisation and, where used, SMOTE were fitted inside each training fold. Participant-wise folds were stratified by label and grouped by participant; record-wise folds were stratified by label and ignored the participant. Cross-validation was repeated over ten random seeds for the main comparison of designs, five for the official-split, convolutional and learning-curve analyses, and three for the law, the multiverse and the tuning analysis; predictions were averaged over seeds before scoring.
+
+Window-level probabilities were averaged within participant to give participant-level predictions, which are the primary outcome for all clinical statements. Discrimination is reported as AUROC with bias-corrected and accelerated bootstrap intervals \cite{efron1987}, resampling participants (1,000 replicates), and the difference between designs is bootstrapped as a paired quantity. Calibration is summarised by the Brier score and the calibration slope and intercept \cite{vancalster2019}.
+
+For DAIC-WOZ we also followed the official partition (train, development, test), evaluating train$\rightarrow$development and train+development$\rightarrow$test. To measure the cost of development-set reuse \cite{dwork2015}, we took the 21 view-by-model pipelines, drew random subsets of $k$ pipelines, selected the one with the best development AUROC and recorded its development minus test AUROC.
+
+\subsection{Multiverse, tuning, utility and sample size}\label{sec:multiverse-methods}
+
+\textbf{Multiverse.} For DEPRESJON, PSYKOSE, HYPERAKTIV and fused DAIC-WOZ we ran every combination of splitting unit, model (adding $k$-nearest neighbours), feature subset (actigraphy only), resampling, seed, scoring level (window or participant), decision threshold and metric (accuracy, macro-F1, AUROC), giving \Nmvndepresjon{} specifications per actigraphy cohort and \Nmvndfused{} for DAIC-WOZ \cite{steegen2016,simonsohn2020}. The unique contribution of each choice is the drop in $R^2$ when its indicator variables are removed from a main-effects linear model of the reported score.
+
+\textbf{Tuning.} Nested cross-validation with participant-wise inner folds gives the honest tuned estimate. It was compared with tuning on record-wise inner folds and with the best grid configuration scored directly on the outer folds \cite{cawley2010}.
+
+\textbf{Clinical utility.} Research cohorts contain 30--53\% cases; screening populations do not. Participant-level probabilities were shifted to prevalences of 5\% and 10\% by the prior-odds correction \cite{saerens2002}, and we report sensitivity at 90\% specificity, predictive values and net benefit against referring everyone or no one \cite{vickers2006}.
+
+\textbf{Sample size.} The minimum development sample was computed from the criteria of Riley et al.\ (shrinkage factor $\geq 0.9$, optimism in Nagelkerke $R^2\leq 0.05$, precise estimation of the overall risk) at the observed honest AUROC and the number of candidate predictors \cite{riley2019,riley2020}. Learning curves were obtained by subsampling training participants.
+
+\subsection{Reporting and reproducibility}
+
+The study is reported according to TRIPOD+AI \cite{collins2024} (Supplementary Section~\ref{S-sec:tripod}). A single builder script regenerates every number, table and figure in this paper from the result files. Code, configuration files, registration hashes and aggregate results are public (see Data and code availability).
+
+\section{Results}
+
+\subsection{Repeated-measures structure and re-identifiability}
+
+Table~\ref{tab:data} gives the structure of each dataset. In the actigraphy cohorts a probe named the correct participant for \Nactpimin--\Nactpimax{} of held-out days, against chance levels of 0.009--0.021, with a median feature ICC of 0.20--0.38. The DAIC-WOZ views divided into two groups that could not have been separated by ICC alone. Lexical, embedding and interviewer views were close to anonymous ($\pi$ = \Nlopimin--\Nlopimax). Audio, visual and fused views were close to biometric: a forest named the speaker of a single held-out answer among \Ndaicn{} candidates for \Nhipimin--\Nhipimax{} of windows, although the median ICC of these features (0.34--0.52) was similar to that of HYPERAKTIV (0.38), where $\pi$ was 0.22.
+
+\input{tables/tab_datasets}
+
+\subsection{Development fit}
+
+Fitted efficiencies were $\lambda=\Nlamlogreg$ for logistic regression, \Nlamrf{} for random forest and \Nlamxgboost{} for XGBoost: tree ensembles convert about three quarters of the identifiable windows into correct outcome predictions, and a linear model about one third. With these values Eq.~\eqref{eq:law} reproduced the \Ndevn{} development inflations with an RMSE of \Ndevrmse{} ($r=\Ndevr$; Fig.~\ref{fig:law}a). On the actigraphy rows alone the RMSE was \Ndevrmseact{} for observed inflations of \Nactinfmin{} to \Nactinfmax{} (Supplementary Table~\ref{S-tab:dev}). A single pooled $\lambda$ of \Nlamall{} fitted markedly worse (RMSE 0.069), so the per-model values were the ones frozen.
+
+\subsection{Prospective test on DAIC-WOZ}
+
+Table~\ref{tab:prospective} lists the 18 registered forecasts beside the inflations observed afterwards, and Fig.~\ref{fig:law}b plots them. Forecasts ranged from \Nprofcmin{} to \Nprofcmax{} and observed inflations from \Nproobsmin{} to \Nproobsmax. The RMSE was \Nprormse{} and the mean absolute error \Npromae; Pearson and Spearman correlations were \Npror{} and \Nprospearman; and the regression of observed on forecast inflation had slope \Nproslope{} and intercept \Nprointercept. The parameter-free bound had an RMSE of \Nbndrmse, the ICC regression \Niccrmse{} (slope \Niccslope), and the constant forecast \Nnullrmse{} (Fig.~\ref{fig:law}c).
+
+The law passed its three qualitative tests. Views that could not be re-identified did not inflate: for interviewer prompts ($\pi=0.01$) the forecast was 0.004--0.006 and the observed value 0.004--0.007. Views that could be re-identified inflated by the forecast amount: for fused features with a random forest, forecast $+0.490$ and observed $+0.509$. The ordering of all 18 rows was almost exactly preserved.
+
+Errors were not uniform across models. They were smallest for random forest (RMSE \Nprormserf, mean error $\Nprobiasrf$) and XGBoost (\Nprormsexgboost, $\Nprobiasxgboost$) and largest for logistic regression (\Nprormselogreg, $\Nprobiaslogreg$), for which the law over-forecast the audio and visual views by up to \Npromaxerr. These DAIC-WOZ views have $\pi>0.8$, well beyond the actigraphy range of \Nactpimin--\Nactpimax{}; in that region only the simulations informed $\lambda$, and a single efficiency for a linear model appears to be too high when identity is almost perfectly decodable by the probe.
+
+\input{tables/tab_prospective}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig2_identity_law}
+\caption{The identity-leakage law. (a) Development: fitted against observed inflation in window-level AUROC for \Ndevnsyn{} simulated settings and \Ndevnact{} actigraphy cohort-by-model rows. (b) Prospective test: forecasts registered before the record-wise DAIC-WOZ models were fitted, against the inflation observed afterwards (six views, three models). (c) Prospective root-mean-square error of the law and of three comparators fixed at the same time.}\label{fig:law}
+\end{figure}
+
+\subsection{Consequences at participant level}\label{sec:participant}
+
+Table~\ref{tab:honest} and Fig.~\ref{fig:honest} give participant-level AUROC under both designs. In DEPRESJON the honest AUROC was \Nhondepresjonmin--\Nhondepresjonmax{} and the record-wise value \Nleakdepresjonmin--\Nleakdepresjonmax; in PSYKOSE, \Nhonpsykosemin--\Nhonpsykosemax{} against \Nleakpsykosemin--\Nleakpsykosemax. In HYPERAKTIV no model exceeded chance under participant-wise validation (\Nhonhyperaktivmin--\Nhonhyperaktivmax), yet record-wise validation returned \Nleakhyperaktivmin--\Nleakhyperaktivmax.
+
+For DAIC-WOZ, audio, visual and fused features carried no detectable depression signal under honest validation (AUROC \Nhondfusedmin--\Nhondaudiomax, all intervals including 0.5) and reached \Nleakdaudiomin--1.00 under record-wise validation. A tree ensemble given these features under a record-wise split is a speaker-recognition system. The text views carried real signal (lexical \Nhondtextmin--\Nhondtextmax; embeddings \Nhondembedmin--\Nhondembedmax) and inflated modestly at window level, as forecast. At participant level, however, their record-wise AUROC rose to \Nleakdtextmin--\Nleakdtextmax{} and \Nleakdembedmin--\Nleakdembedmax, a gain of about 0.1: averaging some 44 windows per participant accumulates a small per-window leak. The law is stated for the window-level estimand and gives a lower limit for the participant-level optimism in this situation.
+
+\input{tables/tab_honest}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig3_honest_vs_leaky}
+\caption{Participant-level AUROC under participant-wise and record-wise five-fold cross-validation, with 95\% bootstrap intervals. Datasets and views are ordered by the re-identification rate $\pi$ (largest value over probe families). LR: logistic regression; RF: random forest; XGB: XGBoost.}\label{fig:honest}
+\end{figure}
+
+\subsection{What drives the reported number}\label{sec:multiverse}
+
+Across the multiverse, the splitting unit uniquely explained \Nvdsplitdfused\% of the variance in reported performance for fused DAIC-WOZ features and \Nvdsplithyperaktiv\% for HYPERAKTIV, more than all other choices combined (Fig.~\ref{fig:multiverse}a; Supplementary Table~\ref{S-tab:multiverse}). The median AUROC over specifications was \Nmvhmeddfused{} with participant-wise and \Nmvlmeddfused{} with record-wise splitting for DAIC-WOZ, and \Nmvhmedhyperaktiv{} against \Nmvlmedhyperaktiv{} for HYPERAKTIV (Fig.~\ref{fig:multiverse}b,c). For these two datasets the analyst's choice of split decides whether the paper reports a failed or a successful model. In DEPRESJON and PSYKOSE, where honest signal is strong and $\pi$ moderate, the split explained \Nvdsplitdepresjon\% and \Nvdsplitpsykose\%; the largest single factor was the scoring level (\Nvdtopvaldepresjon\% and \Nvdtopvalpsykose\%), followed by the model and the feature subset. This is the pattern predicted by Eq.~\eqref{eq:law}: the splitting unit matters in proportion to the headroom and to re-identifiability.
+
+Tuning contributed little by comparison. The best grid configuration exceeded the nested estimate by at most \Nselmax{} AUROC (median \Nselmedian), and tuning on record-wise inner folds changed the honest outer estimate by between $\Nleakinnermin$ and $+\Nleakinnermax$ (Supplementary Table~\ref{S-tab:selection}). Nested tuning did not rescue HYPERAKTIV or the fused DAIC-WOZ view.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig4_multiverse}
+\caption{Multiverse of analytic choices. (a) Percentage of the variance in the reported score uniquely explained by each choice. (b, c) Specification curves for AUROC: every specification, sorted, coloured by splitting unit.}\label{fig:multiverse}
+\end{figure}
+
+\subsection{DAIC-WOZ official protocol and shortcut probes}
+
+On the official test set (Table~\ref{tab:daic}), sentence embeddings gave an AUROC of \Nemtestmin--\Nemtestmax{} and lexical text \Ntxtestmin--\Ntxtestmax; audio, visual and fused features gave \Navftestmin--\Navftestmax. The interviewer's prompts alone, with no information from the participant, gave \Nivdevmin--\Nivdevmax{} on the development set and \Nivtestmin--\Nivtestmax{} on the test set, and session metadata alone gave up to \Nmetatest. With 45 test participants the intervals of all four informative rows overlap; the released partitions cannot distinguish a model that analyses what the participant says from one that counts the interviewer's follow-up questions, in line with Burdisso et al.\ \cite{burdisso2024}. Participant-level calibration slopes far above 1 show that averaged window probabilities are compressed around the prevalence and need recalibration before use.
+
+Reuse of the 32-participant development set carried its own optimism (Fig.~\ref{fig:curves}b). The development AUROC of a single pre-specified pipeline exceeded its test AUROC by \Nreuseone{} on average. When the best of 5 pipelines was chosen on the development set the excess was \Nreusefive, with 10 it was \Nreuseten, and with all \Nreusek{} it was \Nreuseall.
+
+\input{tables/tab_daic}
+
+\subsection{Honest utility and sample size}\label{sec:utility}
+
+Table~\ref{tab:utility} translates the honest models into screening terms. At 5\% prevalence and 90\% specificity, the DEPRESJON and PSYKOSE models would yield about three positive screens per true case and a positive net benefit over a broad range of thresholds. The best DAIC-WOZ model (embeddings) detected 43\% of cases with five to six positives per true case; lexical text needed nine. HYPERAKTIV, fused DAIC-WOZ features and the interviewer-only model offered no meaningful net benefit.
+
+The actigraphy results rest on samples far below what the models require. With 28 candidate predictors, the minimum development sample was \Nrileydepresjon{} participants for DEPRESJON, \Nrileypsykose{} for PSYKOSE and \Nrileyobfpsychiatric{} for OBF-Psychiatric, against 55, 54 and 162 available; DEPRESJON and PSYKOSE have fewer than one case per candidate predictor. Learning curves were flat beyond about 20 training participants for these cohorts and flat at chance for HYPERAKTIV and fused DAIC-WOZ (Fig.~\ref{fig:curves}a), so the high honest AUROCs in the two small cohorts are estimated imprecisely, not shown to be stable. They are also not independent: DEPRESJON and PSYKOSE share one control group, and a model trained on one and ``externally'' tested on the other sees the same 32 controls (Supplementary Section~\ref{S-sec:shared}; Table~\ref{S-tab:e2}).
+
+\input{tables/tab_utility}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/fig5_curves}
+\caption{(a) Honest participant-level AUROC against the number of training participants (logistic regression; mean and standard deviation over repeated subsamples). (b) Development minus test AUROC of the pipeline selected on the DAIC-WOZ development set, as a function of the number of pipelines compared.}\label{fig:curves}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Principal findings}
+
+The optimism of record-wise validation is not an unpredictable nuisance. It followed a one-parameter law in the rate at which participants can be re-identified, and the law, fitted on simulated data and wrist actigraphy, forecast the inflation of interview text, voice and face models to within about 0.04 AUROC over a range of 0.00 to 0.51. The forecasts were fixed before the leaky analyses existed. The law explains why published contrasts between the two designs vary so widely: the gap is the product of how identifiable participants are and how much headroom the honest model leaves. It is negligible for anonymous features and strong honest models, and total for biometric features with no honest signal.
+
+\subsection{Relation to previous work}
+
+Earlier studies established that the gap exists \cite{saeb2017,little2017,kapoor2023,rosenblatt2024} and that identity is its mechanism \cite{chaibubneto2019}. Our contribution is quantitative and prospective. Two of our comparators represent what one might have tried instead. The ICC summarises how much feature variance lies between participants, but re-identification depends on the joint, multivariate separation of participants: DAIC-WOZ audio features and HYPERAKTIV features have similar median ICCs and re-identification rates of 0.86 and 0.22. The parameter-free bound over-forecasts because outcome models do not exploit every identifiable window; the efficiency of about 0.75 for tree ensembles and 0.37 for logistic regression is, to our knowledge, the first estimate of that fraction.
+
+The DAIC-WOZ findings add to concerns about that corpus as a benchmark \cite{burdisso2024}. Acoustic and facial descriptors identified the speaker almost perfectly and depression not at all in our pipeline. We do not conclude that voice and face carry no information about depression; we used the released frame-level descriptors with simple statistics and no sequence model. We do conclude that any DAIC-WOZ result obtained with segments of one interview on both sides of a split should be presumed to measure speaker recognition, and that the 0.62--0.74 AUROC available from the interviewer's side or from session metadata is the baseline a participant-side model must beat.
+
+\subsection{Implications for practice}
+
+\textbf{Report $\pi$.} For any model trained on repeated measures, authors can report the re-identification rate of their features and its chance level. It needs participant identifiers only, costs one extra cross-validation, and can be released for licensed data without disclosing labels. A reader can then apply Eq.~\eqref{eq:law}. As an illustration with the frozen tree-ensemble efficiency ($\lambda\approx 0.8$): at $\pi=0.2$ and an honest AUROC of 0.70, the expected record-wise inflation is 0.09; at $\pi=0.9$ it is 0.28.
+
+\textbf{Read a record-wise result as an upper limit with a computable discount.} Inverting Eq.~\eqref{eq:law} gives the honest AUROC implied by a published record-wise value, $\mathrm{AUROC}_h = 1-(1-\mathrm{AUROC}_{\mathrm{rw}})/(1-\lambda\pi)^2$. A record-wise 0.95 with $\pi=0.3$ implies about 0.91 for a tree ensemble; with $\pi=0.7$ it implies about 0.74; and as $\lambda\pi$ approaches 1 the published value carries no information about the honest one.
+
+\textbf{Treat high $\pi$ as a privacy finding too.} Features that name one participant among 178 from a single answer are biometric identifiers, whatever their diagnostic value, and should be handled as such when derived data are shared.
+
+\textbf{Score and select at participant level, once.} The scoring level and the choice among pipelines on a 32-participant development set each moved reported performance by amounts comparable to the differences between published methods.
+
+\subsection{Limitations}
+
+First, the law has an empirical parameter. The form of Eq.~\eqref{eq:law} is derived, but $\lambda$ was fitted, and the logistic-regression value transferred less well than the tree-ensemble values to the high-$\pi$ regime. Second, the prospective test comprises 18 rows that are not independent: six views of the same \Ndaicn{} participants under three models. It is one corpus, and replication on other repeated-measures data (electroencephalography, smartphone sensing, imaging slices) is needed. Third, the registration consisted of hashed commits to our own public repository, made within the same day as the verification, not of a deposit with an independent registry; the commit history and hashes are open to inspection, but the separation rests on the pipeline's stage gating and on our account of it. Fourth, the probe for XGBoost was a random forest. Fifth, the law addresses window-level AUROC; Section~\ref{sec:participant} shows that participant-level aggregation can amplify a small window-level leak, and a law for the aggregated estimand is future work. Sixth, we studied binary outcomes fixed within participant, with fixed hyperparameters and feature-based models; deep sequence models may have a different efficiency. Seventh, the cohorts are small, DEPRESJON and PSYKOSE share controls, HYPERAKTIV is a subset of OBF-Psychiatric, and the PHQ-8 is a self-report screening threshold, not a diagnosis. Eighth, a planned transport analysis to the extended E-DAIC corpus could not be run because we did not hold those data. Finally, the scoping audit in the Introduction was based mainly on abstracts and is offered as motivation, not as a systematic review.
+
+\section{Conclusion}
+
+Participant overlap between training and test data inflates the apparent performance of repeated-measures models by an amount that can be forecast from the re-identifiability of participants, without diagnostic labels and before the leaky analysis is run. In a prospective test on clinical interviews the forecast error was about 0.04 AUROC. Reporting the re-identification rate beside any repeated-measures result would let readers, reviewers and editors discount a published estimate instead of having to trust or dismiss it.
+
+\section*{CRediT authorship contribution statement}
+\textbf{Aminat Abiola Ajibola:} Conceptualization, Methodology, Investigation, Writing -- original draft, Writing -- review and editing. \textbf{Roger Nick Anaedevha:} Software, Validation, Data curation, Visualization, Writing -- review and editing.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Ethics statement}
+This is a secondary analysis of de-identified data. The actigraphy datasets are public and were collected with ethical approval and informed consent as described by their creators. DAIC-WOZ was used under the end-user licence agreement of the USC Institute for Creative Technologies; no raw or derived participant-level DAIC-WOZ data are shared.
+
+\section*{Data and code availability}
+The actigraphy datasets are available from Simula Research Laboratory (\url{https://datasets.simula.no}). DAIC-WOZ is available on application to the USC Institute for Creative Technologies (\url{https://dcapswoz.ict.usc.edu}). Code, configurations, registration hashes, aggregate results and the script that builds this paper are available at \url{https://github.com/rogerpanel/reviews-and-empirical-prediction-of-mental-health}.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the authors used an AI assistant [authors: insert tool name and version] to help write analysis code and to draft and edit text. The authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{references}
+\end{document}
