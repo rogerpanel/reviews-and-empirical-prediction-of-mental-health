@@ -1,0 +1,7 @@
+# E7 identity-leakage law: FORECAST registration (Part B, profile "standard", Google Colab run)
+# Forecasts of record-wise AUROC inflation for every DAIC-WOZ view, made with the frozen law
+# (registration/E7_freeze.sha256) from the label-free re-identification probe and the honest
+# subject-wise estimate only. No record-wise DAIC-WOZ model had been fitted when this was committed.
+# The commit timestamp of this file is the registration time. Copies of both files are in registration/E7/.
+ac135fa70ccc0628ea9d491bacc31d18996d78c49b2e764fc52a6062fad1a329  results/real/E7/law_frozen.json
+fd3377703d93fc87257c2a3bf4ffc76b8d73f1d49001411eeff5c52f266dc6ad  results/real/E7/forecasts.csv
