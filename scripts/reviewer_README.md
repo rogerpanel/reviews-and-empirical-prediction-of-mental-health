@@ -1,4 +1,4 @@
-# Code and results for "How much does record-wise validation inflate performance?"
+# Code and results for "Predicting how much validation leakage inflates mental-health models: a label-free identity-leakage law"
 
 Anonymised package for peer review. It contains the analysis code, the configuration of every experiment,
 the registration hashes of the prospective test, and the aggregate results from which every number, table
