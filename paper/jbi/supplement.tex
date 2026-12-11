@@ -44,7 +44,7 @@ Cohort & Model & Median ICC & $\pi$ & Honest AUROC & Record-wise AUROC & Observe
 
 \FloatBarrier
 \section{Features}\label{sec:features}
-\input{../empirical/supplement_features}
+\input{supplement_features}
 
 \paragraph{DAIC-WOZ views.} A window is one exchange (interviewer question and the participant's answer of at least three words; the scripted preamble is removed). \emph{Lexical text} (19 features): word, character and utterance counts, speech rate, mean word length, type--token ratio, proportions of first-person singular pronouns, negations, absolutist words, filled pauses and positive and negative affect words from small open lexicons, and answer latency. \emph{Audio} (32): mean and standard deviation, over the voiced frames of the answer, of fourteen COVAREP descriptors (F0, NAQ, QOQ, H1--H2, PSP, MDQ, peak slope, Rd, creak, MCEP 0--4), together with formant statistics. \emph{Visual} (41): mean and standard deviation of fourteen action-unit intensities, head-pose rotation and translation and gaze direction over the frames of the exchange, with selected action-unit maxima. \emph{Interviewer prompts only} (21): features of the question alone (length, indicators of follow-up and topic categories, position in the interview). \emph{Session metadata} (one row per participant): number of exchanges, total words and duration. The exact definitions are in \texttt{src/mlmh/data/daicwoz.py}. Excluded sessions: 318, 321, 341, 362 (audio--transcript desynchronisation); 373, 444 (long interruptions); 451, 458, 480 (no interviewer transcript); 409 (PHQ-8 score 10 with binary label 0); and one session without a transcript file.
 
@@ -57,7 +57,7 @@ Dataset / view & Model & Participant-wise & Record-wise & Inflation & Participan
 \rows{tables/tab_s_e1full}
 \bottomrule\end{tabular}\end{adjustbox}\end{table}
 
-\input{../empirical/tables/e1_auroc_inflation_subject_e1_cnn}
+\input{tables/gen_e1_auroc_inflation_subject_e1_cnn}
 
 \begin{table}[!htbp]\centering\caption{DAIC-WOZ official partitions, all views and models, participant level.}\label{tab:e9full}\scriptsize
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{lllrcrrr}\toprule
@@ -70,7 +70,7 @@ View & Model & Arm & Test $n$ (cases) & AUROC (95\% CI) & Brier & Cal. slope & C
 \section{Shared controls and cross-cohort validation}\label{sec:shared}
 DEPRESJON and PSYKOSE were recorded by the same group and share one control group of 32 participants. A model trained on one cohort and tested on the other therefore meets its own training controls in the test set. Table~\ref{tab:e2} shows the consequence: from DEPRESJON to PSYKOSE the ``external'' AUROC equals the internal one, which is not evidence of transport. Towards HYPERAKTIV, whose participants are distinct, performance falls to chance.
 
-\input{../empirical/tables/e2_external_validation}
+\input{tables/gen_e2_external_validation}
 
 \FloatBarrier
 \section{Multiverse and tuning}\label{sec:mv}
@@ -87,10 +87,10 @@ Dataset & Model & $n$ & Prevalence & Predictors & Honest AUROC & $R^2_{CS}$ & Cr
 \rows{tables/tab_s_riley}
 \bottomrule\end{tabular}\end{adjustbox}\end{table}
 
-\input{../empirical/tables/e3_calibration}
-\input{../empirical/tables/e4_fairness_sex}
-\input{../empirical/tables/e5_obf_transdiagnostic}
-\input{../empirical/tables/e6_ablation}
+\input{tables/gen_e3_calibration}
+\input{tables/gen_e4_fairness_sex}
+\input{tables/gen_e5_obf_transdiagnostic}
+\input{tables/gen_e6_ablation}
 \clearpage
 
 \FloatBarrier

@@ -30,4 +30,3 @@ No number in the manuscript is typed by hand: scalars come from `numbers.tex` (m
 4. **AI declaration.** Fill in the tool name in the "Declaration of generative AI" section of `manuscript.tex`.
 5. **Affiliations.** Add departments and postal addresses.
 6. **Archive.** Create a Zenodo release of the repository and add its DOI to "Data and code availability".
-7. **E-DAIC.** The transport analysis to E-DAIC was not run (no data). It is listed as a limitation; nothing in the paper depends on it.
