@@ -1,6 +1,6 @@
 \documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}\usepackage[margin=2.2cm]{geometry}
-\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}\usepackage{graphicx}\usepackage{adjustbox}\usepackage{array}\usepackage{placeins}\usepackage{ragged2e}
+\usepackage{amsmath}\usepackage{booktabs}\usepackage{longtable}\usepackage{graphicx}\usepackage{adjustbox}\usepackage{array}\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}\usepackage{placeins}\usepackage{ragged2e}
 \usepackage[hidelinks]{hyperref}
 \input{numbers}
 \makeatletter\newcommand{\rows}[1]{\@@input #1.tex }\makeatother
@@ -26,7 +26,21 @@ To motivate the study we listed 28 studies that trained classifiers on DEPRESJON
 
 \FloatBarrier
 \section{Registration record and development fit}\label{sec:registration}
-Table~\ref{tab:reg} lists the registered files. The commit timestamps are those of the public repository; the hashes can be checked with \texttt{sha256sum} against the files in \texttt{results/real/E7/} and the copies in \texttt{registration/E7/}. The pipeline stage that fits record-wise DAIC-WOZ models exits without running unless it is invoked with an explicit flag stating that the registration has been made. Table~\ref{tab:dev} gives the actigraphy development rows; the \Ndevnsyn{} simulated rows are in \texttt{results/real/E7/e7\_development.csv}.
+Figure~\ref{fig:protocol} shows the three stages of the prospective protocol. Table~\ref{tab:reg} lists the registered files. The commit timestamps are those of the public repository; the hashes can be checked with \texttt{sha256sum} against the files in \texttt{results/real/E7/} and the copies in \texttt{registration/E7/}. The pipeline stage that fits record-wise DAIC-WOZ models exits without running unless it is invoked with an explicit flag stating that the registration has been made. Table~\ref{tab:dev} gives the actigraphy development rows; the \Ndevnsyn{} simulated rows are in \texttt{results/real/E7/e7\_development.csv}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[node distance=4mm, box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, text width=3.1cm, minimum height=1.8cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (fit) {\textbf{1. Fit}\\ Simulations + 4 actigraphy cohorts\\ both splits, probe $\pi$\\ $\rightarrow$ $\lambda$ per model};
+\node[box, right=of fit] (frz) {\textbf{Commit A}\\ hash of frozen law};
+\node[box, right=of frz] (fc) {\textbf{2. Forecast}\\ DAIC-WOZ: probe $\pi$ and participant-wise AUROC only\\ $\rightarrow$ $\widehat{\Delta}$ for 18 rows};
+\node[box, below=7mm of fc] (reg) {\textbf{Commit B}\\ hash of forecasts};
+\node[box, left=of reg] (ver) {\textbf{3. Verify}\\ DAIC-WOZ record-wise models fitted for the first time};
+\node[box, left=of ver] (cmp) {\textbf{Compare}\\ forecast vs observed $\Delta$\\ RMSE, slope, comparators};
+\draw[arr] (fit) -- (frz); \draw[arr] (frz) -- (fc); \draw[arr] (fc) -- (reg); \draw[arr] (reg) -- (ver); \draw[arr] (ver) -- (cmp);
+\end{tikzpicture}\end{adjustbox}
+\caption{Prospective protocol. The law is fitted without DAIC-WOZ, and the forecasts are made without any record-wise DAIC-WOZ model; both are fixed by hashed commits to a public repository before verification.}\label{fig:protocol}
+\end{figure}
 
 \begin{table}[!htbp]\centering\caption{Registration record of the prospective test (10 December 2026, UTC).}\label{tab:reg}\footnotesize
 \begin{tabular}{p{3.4cm}p{1.2cm}p{1.6cm}p{8.6cm}}\toprule
@@ -79,7 +93,13 @@ DEPRESJON and PSYKOSE were recorded by the same group and share one control grou
 
 \FloatBarrier
 \section{Additional analyses}\label{sec:additional}
-Table~\ref{tab:riley} gives the sample-size calculations. Tables~\ref{tab:e3}--\ref{tab:e6} give calibration, sex-stratified performance, the transdiagnostic OBF-Psychiatric analysis and the feature ablation.
+Figure~\ref{fig:curves} shows the learning curves and the cost of reusing the DAIC-WOZ development set. Table~\ref{tab:riley} gives the sample-size calculations.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig5_curves}
+\caption{(a) Honest participant-level AUROC against the number of training participants (logistic regression; mean and standard deviation over repeated subsamples). (b) Development minus test AUROC of the pipeline selected on the DAIC-WOZ development set, as a function of the number of pipelines compared.}\label{fig:curves}
+\end{figure}
+ Tables~\ref{tab:e3}--\ref{tab:e6} give calibration, sex-stratified performance, the transdiagnostic OBF-Psychiatric analysis and the feature ablation.
 
 \begin{table}[!htbp]\centering\caption{Minimum development sample size by the criteria of Riley et al. $R^2_{CS}$: Cox--Snell $R^2$ implied by the honest AUROC and prevalence. Criterion 1: shrinkage $\geq 0.9$; criterion 2: optimism in apparent $R^2 \leq 0.05$; criterion 3: overall risk within $\pm 0.05$.}\label{tab:riley}\scriptsize
 \begin{adjustbox}{max width=\linewidth}\begin{tabular}{llrrrrrrrrr}\toprule

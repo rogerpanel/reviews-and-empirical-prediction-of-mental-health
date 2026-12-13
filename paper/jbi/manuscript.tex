@@ -65,6 +65,19 @@ The paper makes four contributions.
 \item \textbf{A quantified account of what moves reported performance, with honest baselines.} Using one pipeline we measure the share of variance in reported performance due to each analytic choice, the optimism from tuning and from reuse of the DAIC-WOZ development set, and two shortcut probes, and we report tuned, calibrated, participant-level baselines with decision curves and sample-size requirements for five public benchmarks (Sections~\ref{sec:multiverse}--\ref{sec:utility}). These give practitioners realistic reference values and give researchers the comparison points a new method must exceed.
 \end{enumerate}
 
+\noindent\textbf{Statement of significance}
+
+\begin{center}
+\small
+\begin{tabular}{|p{0.24\linewidth}|p{0.68\linewidth}|}
+\hline
+\textbf{Problem or issue} & Machine-learning models of mental disorders are trained on many recordings per participant. When one participant's recordings appear in both training and test data, reported performance is inflated by an unknown amount.\\ \hline
+\textbf{What is already known} & This leakage is well documented, and reporting guidelines ask authors to split data by participant. No method predicts how large the inflation is for a given dataset without repeating the analysis with the diagnostic labels.\\ \hline
+\textbf{What this paper adds} & A label-free re-identification probe and a one-parameter law that forecast the inflation. Forecasts registered before the analysis matched the inflation observed on DAIC-WOZ interview text, audio and video within \Nprormse{} AUROC. Honest baselines are given for five public benchmarks.\\ \hline
+\textbf{Who would benefit from the new knowledge in this paper} & Researchers who build sensor- and interview-based prediction models, reviewers and editors who assess them, dataset curators, and clinicians who judge published accuracy claims.\\ \hline
+\end{tabular}
+\end{center}
+
 \section{Related work}
 
 \textbf{Leakage through the splitting unit.} The effect of clustered data on cross-validation is well understood qualitatively: the held-out fold must be independent of the training data with respect to the structure over which generalisation is claimed \cite{roberts2017,little2017}. Empirical demonstrations compare the two designs on one dataset and report the gap \cite{saeb2017,tougui2021,yagis2021,bussola2021,rosenblatt2024}. Kapoor and Narayanan catalogued leakage types and proposed model info sheets to prevent them \cite{kapoor2023}. None of these studies predicts the size of the gap for an unseen dataset.
@@ -96,7 +109,7 @@ The \emph{re-identification probe} estimates $\pi$. Using the same record-wise f
 
 \subsection{Prospective protocol}\label{sec:protocol}
 
-The test of the law followed three stages separated by public, time-stamped commits (Fig.~\ref{fig:protocol}).
+The test of the law followed three stages separated by public, time-stamped commits (Supplementary Fig.~S1).
 
 \emph{Fit.} For every development setting and model we ran participant-wise and record-wise five-fold cross-validation and the probe, and fitted $\lambda$. Development data comprised a simulated grid and four actigraphy cohorts (Section~\ref{sec:data}). The simulation drew 50 participants with a participant random effect and a diagnostic effect on Gaussian features, crossing ICC (0.2, 0.5, 0.8), windows per participant (4, 12, 24) and signal strength (0, 0.6, 1.2) with three models, giving \Ndevnsyn{} rows; the actigraphy cohorts gave \Ndevnact{}. The fitted parameters were written to a file whose SHA-256 hash was committed.
 
@@ -106,19 +119,6 @@ The test of the law followed three stages separated by public, time-stamped comm
 
 The freeze was committed at 12:27 UTC and the forecasts at 13:23 UTC on 10 December 2026; the verification stage started at 13:46 UTC. Hashes of the files in the results archive match the committed values (Supplementary Section~S2).
 
-\begin{figure}[t]
-\centering
-\begin{adjustbox}{max width=\linewidth}\begin{tikzpicture}[node distance=4mm, box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, text width=3.1cm, minimum height=1.8cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
-\node[box] (fit) {\textbf{1. Fit}\\ Simulations + 4 actigraphy cohorts\\ both splits, probe $\pi$\\ $\rightarrow$ $\lambda$ per model};
-\node[box, right=of fit] (frz) {\textbf{Commit A}\\ hash of frozen law};
-\node[box, right=of frz] (fc) {\textbf{2. Forecast}\\ DAIC-WOZ: probe $\pi$ and participant-wise AUROC only\\ $\rightarrow$ $\widehat{\Delta}$ for 18 rows};
-\node[box, below=7mm of fc] (reg) {\textbf{Commit B}\\ hash of forecasts};
-\node[box, left=of reg] (ver) {\textbf{3. Verify}\\ DAIC-WOZ record-wise models fitted for the first time};
-\node[box, left=of ver] (cmp) {\textbf{Compare}\\ forecast vs observed $\Delta$\\ RMSE, slope, comparators};
-\draw[arr] (fit) -- (frz); \draw[arr] (frz) -- (fc); \draw[arr] (fc) -- (reg); \draw[arr] (reg) -- (ver); \draw[arr] (ver) -- (cmp);
-\end{tikzpicture}\end{adjustbox}
-\caption{Prospective protocol. The law is fitted without DAIC-WOZ, and the forecasts are made without any record-wise DAIC-WOZ model; both are fixed by hashed commits to a public repository before verification.}\label{fig:protocol}
-\end{figure}
 
 \subsection{Data}\label{sec:data}
 
@@ -203,7 +203,7 @@ Tuning contributed little by comparison. The best grid configuration exceeded th
 
 On the official test set (Table~\ref{tab:daic}), sentence embeddings gave an AUROC of \Nemtestmin--\Nemtestmax{} and lexical text \Ntxtestmin--\Ntxtestmax; audio, visual and fused features gave \Navftestmin--\Navftestmax. The interviewer's prompts alone, with no information from the participant, gave \Nivdevmin--\Nivdevmax{} on the development set and \Nivtestmin--\Nivtestmax{} on the test set, and session metadata alone gave up to \Nmetatest. With 45 test participants the intervals of all four informative rows overlap; the released partitions cannot distinguish a model that analyses what the participant says from one that counts the interviewer's follow-up questions, in line with Burdisso et al.\ \cite{burdisso2024}. Participant-level calibration slopes far above 1 show that averaged window probabilities are compressed around the prevalence and need recalibration before use.
 
-Reuse of the 32-participant development set carried its own optimism (Fig.~\ref{fig:curves}b). The development AUROC of a single pre-specified pipeline exceeded its test AUROC by \Nreuseone{} on average. When the best of 5 pipelines was chosen on the development set the excess was \Nreusefive, with 10 it was \Nreuseten, and with all \Nreusek{} it was \Nreuseall.
+Reuse of the 32-participant development set carried its own optimism (Supplementary Fig.~S2b). The development AUROC of a single pre-specified pipeline exceeded its test AUROC by \Nreuseone{} on average. When the best of 5 pipelines was chosen on the development set the excess was \Nreusefive, with 10 it was \Nreuseten, and with all \Nreusek{} it was \Nreuseall.
 
 \input{tables/tab_daic}
 
@@ -211,14 +211,10 @@ Reuse of the 32-participant development set carried its own optimism (Fig.~\ref{
 
 Table~\ref{tab:utility} translates the honest models into screening terms. At 5\% prevalence and 90\% specificity, the DEPRESJON and PSYKOSE models would yield about three positive screens per true case and a positive net benefit over a broad range of thresholds. The best DAIC-WOZ model (embeddings) detected 43\% of cases with five to six positives per true case; lexical text needed nine. HYPERAKTIV, fused DAIC-WOZ features and the interviewer-only model offered no meaningful net benefit.
 
-The actigraphy results rest on samples far below what the models require. With 28 candidate predictors, the minimum development sample was \Nrileydepresjon{} participants for DEPRESJON, \Nrileypsykose{} for PSYKOSE and \Nrileyobfpsychiatric{} for OBF-Psychiatric, against 55, 54 and 162 available; DEPRESJON and PSYKOSE have fewer than one case per candidate predictor. Learning curves were flat beyond about 20 training participants for these cohorts and flat at chance for HYPERAKTIV and fused DAIC-WOZ (Fig.~\ref{fig:curves}a), so the high honest AUROCs in the two small cohorts are estimated imprecisely, not shown to be stable. They are also not independent: DEPRESJON and PSYKOSE share one control group, and a model trained on one and ``externally'' tested on the other sees the same 32 controls (Supplementary Section~S5, Table~S8).
+The actigraphy results rest on samples far below what the models require. With 28 candidate predictors, the minimum development sample was \Nrileydepresjon{} participants for DEPRESJON, \Nrileypsykose{} for PSYKOSE and \Nrileyobfpsychiatric{} for OBF-Psychiatric, against 55, 54 and 162 available; DEPRESJON and PSYKOSE have fewer than one case per candidate predictor. Learning curves were flat beyond about 20 training participants for these cohorts and flat at chance for HYPERAKTIV and fused DAIC-WOZ (Supplementary Fig.~S2a), so the high honest AUROCs in the two small cohorts are estimated imprecisely, not shown to be stable. They are also not independent: DEPRESJON and PSYKOSE share one control group, and a model trained on one and ``externally'' tested on the other sees the same 32 controls (Supplementary Section~S5, Table~S8).
 
 \input{tables/tab_utility}
 
-\begin{figure}[t]\centering
-\includegraphics[width=\linewidth]{figures/fig5_curves}
-\caption{(a) Honest participant-level AUROC against the number of training participants (logistic regression; mean and standard deviation over repeated subsamples). (b) Development minus test AUROC of the pipeline selected on the DAIC-WOZ development set, as a function of the number of pipelines compared.}\label{fig:curves}
-\end{figure}
 
 \section{Discussion}
 

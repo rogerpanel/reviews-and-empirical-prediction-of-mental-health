@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `manuscript.tex` / `manuscript.pdf` | Research Paper (elsarticle; structured abstract 293 words; about 4,400 words of body text; 5 tables, 5 figures; 36 references) |
+| `manuscript.tex` / `manuscript.pdf` | Research Paper (elsarticle; structured abstract 293 words; about 4,400 words of body text; 5 tables, 3 figures; 36 references) |
 | `supplement.tex` / `supplement.pdf` | Supplementary material (scoping audit, registration record, features, full tables, TRIPOD+AI, licence statement) |
 | `cover_letter.tex` / `cover_letter.pdf` | Cover letter |
 | `highlights.txt` | Five highlights, each at most 85 characters |
