@@ -93,11 +93,30 @@ D.~R. Roberts, V.~Bahn, S.~Ciuti, M.~S. Boyce, J.~Elith, G.~Guillera-Arroita,
 \newblock \href {https://doi.org/10.1111/ecog.02881}
   {\path{doi:10.1111/ecog.02881}}.
 
+\bibitem{leinonen2024}
+T.~Leinonen, D.~Wong, A.~Vasankari, A.~Wahab, R.~Nadarajah, M.~Kaisti,
+  A.~Airola, Empirical investigation of multi-source cross-validation in
+  clinical {ECG} classification, Computers in Biology and Medicine 183 (2024)
+  109271.
+\newblock \href {https://doi.org/10.1016/j.compbiomed.2024.109271}
+  {\path{doi:10.1016/j.compbiomed.2024.109271}}.
+
+\bibitem{delpup2025}
+F.~Del~Pup, A.~Zanola, L.~F. Tshimanga, A.~Bertoldo, L.~Finos, M.~Atzori, The
+  role of data partitioning on the performance of {EEG}-based deep learning
+  models in supervised cross-subject analysis: a preliminary study, Computers
+  in Biology and Medicine 196 (2025) 110608.
+
 \bibitem{shrout1979}
 P.~E. Shrout, J.~L. Fleiss, Intraclass correlations: uses in assessing rater
   reliability, Psychological Bulletin 86~(2) (1979) 420--428.
 \newblock \href {https://doi.org/10.1037/0033-2909.86.2.420}
   {\path{doi:10.1037/0033-2909.86.2.420}}.
+
+\bibitem{parashar2026}
+M.~Parashar, A.~Bajaj, Quantifying identity leakage in repeated-measurement
+  machine learning, arXiv:2612.19212, extended version of a paper accepted at
+  the AAAI Conference on Artificial Intelligence (AAAI-27) (2026).
 
 \bibitem{devault2014}
 D.~DeVault, R.~Artstein, G.~Benn, T.~Dey, E.~Fast, A.~Gainer, et~al.,
@@ -128,6 +147,22 @@ S.~Burdisso, E.~Reyes-Ram{\'\i}rez, E.~Villatoro-Tello, F.~S{\'a}nchez-Vega,
   Workshop, 2024, pp. 82--90.
 \newblock \href {https://doi.org/10.18653/v1/2024.clinicalnlp-1.8}
   {\path{doi:10.18653/v1/2024.clinicalnlp-1.8}}.
+
+\bibitem{yeh2026}
+H.-C. Yeh, L.~Sun, A.~Mahapatra, S.~S. Chandra, E.~Mower~Provost, B.~Sisman,
+  Who is speaking or who is depressed? {A} controlled study of speaker leakage
+  in speech-based depression detection, arXiv:2604.14354 (2026).
+
+\bibitem{danylenko2026}
+I.~Danylenko, Common pitfalls and recommendations for use of machine learning
+  in depression severity estimation: {DAIC-WOZ} study, Applied Sciences 16~(1)
+  (2026) 422, [AUTHORS: verify the full author list on the publisher page].
+\newblock \href {https://doi.org/10.3390/app16010422}
+  {\path{doi:10.3390/app16010422}}.
+
+\bibitem{ishikawa2026}
+T.~Ishikawa, J.~Duke, A multi-probe audit of clinical-interview depression
+  detection benchmarks, arXiv:2605.23977 (2026).
 
 \bibitem{varoquaux2018}
 G.~Varoquaux, Cross-validation failure: small sample sizes lead to large error
