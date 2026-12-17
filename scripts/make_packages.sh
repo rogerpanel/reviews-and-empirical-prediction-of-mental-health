@@ -10,7 +10,7 @@ mkdir -p "$OUT"
 # ---------------------------------------------------------------- Overleaf
 O="$WORK/overleaf_package"; mkdir -p "$O"
 cd "$ROOT/paper/jbi"
-cp manuscript.tex supplement.tex cover_letter.tex numbers.tex references.bib manuscript.bbl supplement_features.tex highlights.txt "$O/"
+cp manuscript.tex supplement.tex cover_letter.tex numbers.tex references.bib manuscript.bbl supplement_features.tex highlights.txt ethics_statement.tex ethics_body.tex ethics_statement.pdf "$O/"
 cp -r submission "$O/"
 cp manuscript.pdf supplement.pdf cover_letter.pdf "$O/"
 cp -r tables figures "$O/"
